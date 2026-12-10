@@ -13,19 +13,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../guides/guides.css?v=1">
 <style>
-.vid{margin:0;padding:1rem 0;scroll-margin-top:1rem}
+.vid{margin:2.2rem 0;padding-bottom:1.6rem;border-bottom:1px solid #e3ded3;scroll-margin-top:1rem}
 .vid h2{font-size:1.6rem}
 .vid p,.vid li{font-size:1.2rem;line-height:1.5}
 .vid video{display:block;width:100%;max-width:430px;height:auto;background:#111;border-radius:14px;margin:1rem 0}
-.pick{font-size:1.25rem;font-weight:600;margin:1.6rem 0 .6rem}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 1.4rem}
-.tabs button{font:600 1.15rem/1.3 Inter,system-ui,sans-serif;text-align:left;min-height:64px;padding:12px 14px;border:2px solid #1f5c57;border-radius:12px;background:#fff;color:#1f5c57;cursor:pointer}
-.tabs button[aria-selected="true"]{background:#1f5c57;color:#fff}
-.tabs button:focus-visible{outline:3px solid #e0795a;outline-offset:2px}
-.tabs button:last-child:nth-child(odd){grid-column:1/-1}
-.js .vid[hidden]{display:none}
-.nojs-note{display:none}
-@media (max-width:520px){.tabs{grid-template-columns:1fr}}
+.vid:target{background:#fff8e1;border-radius:14px;padding:1rem}
 </style>
 </head>
 <body>
@@ -42,39 +34,31 @@
 <div class="eyebrow">Help</div>
 <h1>Help videos: how to use SiblingTab</h1>
 <p class="lede">Short, slow videos with big words on the screen. No sound needed. Tap the play button to start, and watch as many times as you like.</p>
-<p class="pick" id="pick">What would you like to do? Tap one:</p>
-<div class="tabs" role="tablist" aria-labelledby="pick" hidden>
-<button type="button" role="tab" id="tab-invite" aria-controls="invite" aria-selected="false" tabindex="-1">Invite a brother or sister</button>
-<button type="button" role="tab" id="tab-manual" aria-controls="manual" aria-selected="false" tabindex="-1">Add an expense by typing</button>
-<button type="button" role="tab" id="tab-receipt" aria-controls="receipt" aria-selected="false" tabindex="-1">Add an expense from a receipt photo</button>
-<button type="button" role="tab" id="tab-tax" aria-controls="tax" aria-selected="false" tabindex="-1">Use the Tax time page</button>
-<button type="button" role="tab" id="tab-join" aria-controls="join" aria-selected="false" tabindex="-1">Join your family</button>
-</div>
-<section class="vid" id="invite" role="tabpanel" aria-labelledby="tab-invite">
+<section class="vid" id="invite">
 <h2>How to invite a brother or sister</h2>
 <p>Send a sibling a link so they can join your family.</p>
 <video controls playsinline preload="metadata" width="430" src="videos/01-invite-a-sibling.mp4" aria-label="How to invite a brother or sister"></video>
 <ol><li>Tap <b>Family</b> at the top of the screen.</li><li>Tap <b>Invite family</b>.</li><li>Choose <b>Text message</b> (or Email) and send it to your sibling.</li></ol>
 </section>
-<section class="vid" id="manual" role="tabpanel" aria-labelledby="tab-manual">
+<section class="vid" id="manual">
 <h2>How to add an expense by typing it in</h2>
 <p>Record something you paid for, without a receipt photo.</p>
 <video controls playsinline preload="metadata" width="430" src="videos/02-add-an-expense-by-hand.mp4" aria-label="How to add an expense by typing it in"></video>
 <ol><li>Tap <b>Add an expense</b>.</li><li>Tap <b>Enter an expense manually</b>.</li><li>Type the amount and what it was for, then pick a category.</li><li>Tap <b>Add expense</b> to save.</li></ol>
 </section>
-<section class="vid" id="receipt" role="tabpanel" aria-labelledby="tab-receipt">
+<section class="vid" id="receipt">
 <h2>How to add an expense with a photo of the receipt</h2>
 <p>Take a picture and SiblingTab fills in the details for you.</p>
 <video controls playsinline preload="metadata" width="430" src="videos/03-add-an-expense-with-a-receipt-photo.mp4" aria-label="How to add an expense with a photo of the receipt"></video>
 <ol><li>Tap <b>Add an expense</b>.</li><li>Tap <b>Take or upload a photo of the receipt</b>.</li><li>Wait a few seconds while the receipt is read.</li><li>Check the amount, date and store, then tap <b>Add expense</b>.</li></ol>
 </section>
-<section class="vid" id="tax" role="tabpanel" aria-labelledby="tab-tax">
+<section class="vid" id="tax">
 <h2>How to use the Tax time page</h2>
 <p>See what each person paid, and get your receipts ready for the CRA.</p>
 <video controls playsinline preload="metadata" width="430" src="videos/04-tax-time-page.mp4" aria-label="How to use the Tax time page"></video>
 <ol><li>Tap <b>Tax time</b> at the top of the screen.</li><li>Tap a group to see the expenses inside it.</li><li>Use <b>Create tax package</b> or <b>Download spreadsheet</b> to share with your accountant.</li></ol>
 </section>
-<section class="vid" id="join" role="tabpanel" aria-labelledby="tab-join">
+<section class="vid" id="join">
 <h2>How to join your family</h2>
 <p>For when a sibling has sent you an invite link.</p>
 <video controls playsinline preload="metadata" width="430" src="videos/05-join-your-family.mp4" aria-label="How to join your family"></video>
@@ -87,27 +71,5 @@
  <div>© 2026 SiblingTab · Made in Toronto</div>
  <div><a href="/">Home</a> · <a href="../guides/">Guides</a> · <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a></div>
 </footer>
-<script>
-(function(){
-var tabs=[].slice.call(document.querySelectorAll('[role=tab]')),panels=tabs.map(function(t){return document.getElementById(t.getAttribute('aria-controls'));}),list=document.querySelector('.tabs');
-if(!tabs.length)return;
-document.documentElement.className+=' js';list.hidden=false;
-function show(i,focus,push){tabs.forEach(function(t,j){var on=j===i;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;panels[j].hidden=!on;});
- if(focus)tabs[i].focus();
- if(push&&history.replaceState)history.replaceState(null,'','#'+panels[i].id);
- if(window.stTrack)window.stTrack('help_tab',{tab:panels[i].id});}
-function fromHash(){var id=location.hash.slice(1),i=panels.findIndex(function(p){return p.id===id;});show(i<0?0:i,false,false);}
-tabs.forEach(function(t,i){
- t.addEventListener('click',function(){show(i,false,true);panels[i].scrollIntoView({behavior:'smooth',block:'nearest'});});
- t.addEventListener('keydown',function(e){var n=null;
-  if(e.key==='ArrowRight'||e.key==='ArrowDown')n=(i+1)%tabs.length;
-  else if(e.key==='ArrowLeft'||e.key==='ArrowUp')n=(i+tabs.length-1)%tabs.length;
-  else if(e.key==='Home')n=0;else if(e.key==='End')n=tabs.length-1;
-  if(n!==null){e.preventDefault();show(n,true,true);}});
-});
-window.addEventListener('hashchange',fromHash);fromHash();
-if(location.hash){var top=function(){window.scrollTo(0,0);};setTimeout(top,0);setTimeout(top,200);window.addEventListener('load',top);}
-})();
-</script>
 </body>
 </html>
