@@ -876,18 +876,32 @@
           var row = must(await sb.from('invites').insert({ family_id: f.id, created_by: uid }).select('code, expires_at').single());
           var url = appUrl() + '#/join/' + row.code;
           var input = h('input', { type: 'text', readonly: true, value: url, onclick: function () { this.select(); } });
-          var shareBtn = h('button', {
+          var myName = nameOf(uid);
+          var text = 'Hi! ' + myName + ' here. I set up a shared space for "' + f.name + '" on SiblingTab so our family can keep one record of care costs and receipts together. Tap to join: ' + url;
+          var copyBtn = h('button', {
             class: 'btn', type: 'button', onclick: async function () {
-              var text = 'Join our family space on SiblingTab so we can track and share care costs together: ' + url;
-              if (navigator.share) { try { await navigator.share({ title: 'SiblingTab invite', text: text }); } catch (e) { /* cancelled */ } }
-              else { try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { input.select(); toast('Copy the link above'); } }
+              try { await navigator.clipboard.writeText(text); toast('Message copied'); } catch (e) { input.select(); toast('Copy the link above'); }
             }
-          }, navigator.share ? 'Share link' : 'Copy link');
-          linkBox.replaceChildren(input, h('div', { class: 'actions' }, shareBtn),
+          }, 'Copy message');
+          var actions = [
+            h('a', { class: 'btn primary', href: 'sms:?&body=' + encodeURIComponent(text) }, 'Text message'),
+            h('a', { class: 'btn', href: 'mailto:?subject=' + encodeURIComponent('Join our family on SiblingTab') + '&body=' + encodeURIComponent(text) }, 'Email'),
+            h('a', { class: 'btn', href: 'https://wa.me/?text=' + encodeURIComponent(text), target: '_blank', rel: 'noopener' }, 'WhatsApp')
+          ];
+          if (navigator.share) {
+            actions.push(h('button', {
+              class: 'btn', type: 'button', onclick: async function () {
+                try { await navigator.share({ title: 'SiblingTab invite', text: text }); } catch (e) { /* cancelled */ }
+              }
+            }, 'More…'));
+          }
+          actions.push(copyBtn);
+          linkBox.replaceChildren(h('p', { class: 'muted small' }, 'Pick how you’d like to send it. We’ve written a friendly message for you.'),
+            h('div', { class: 'actions' }, actions), input,
             h('small', { class: 'muted' }, 'Anyone with this link can join until ', niceDate(row.expires_at.slice(0, 10)), '. Only send it to family.'));
         } catch (err) { toast(friendlyError(err), true); } finally { busy(inviteBtn, false); }
       }
-    }, 'Get an invite link');
+    }, 'Invite family');
 
     var meRow = f.members.find(function (m) { return m.user_id === uid; });
     var nameInput = h('input', { type: 'text', maxlength: '60', required: true, value: meRow ? meRow.display_name : '' });
@@ -913,8 +927,8 @@
           : null,
         h('p', { class: 'small' }, h('a', { href: '#/account' }, 'Change your photo, name or password'))),
       h('section', { class: 'card' },
-        h('h2', null, 'Invite a sibling'),
-        h('p', null, 'Each sibling uses their own account. Send them a link and they’ll be able to see and add expenses.'),
+        h('h2', null, 'Invite family'),
+        h('p', null, 'Each sibling uses their own account. Send them a link by text or email and they’ll be able to see and add expenses.'),
         inviteBtn, linkBox),
       h('section', { class: 'card' },
         h('h2', null, 'Settings'),
