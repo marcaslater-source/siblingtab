@@ -4,6 +4,6 @@
 window.SIBLINGTAB_CONFIG = {
   supabaseUrl: 'https://oeoztluulroglfbvwyon.supabase.co',
   supabaseAnonKey: 'sb_publishable_4aPpt4-26ewsdMeoTjguCA_qJdI-Tqv',
-  // Plan card + Start free trial button on the Family tab. Keep false until live Stripe keys are in place (see STRIPE.md).
-  billingEnabled: false
+  // Plan card + Start free trial button on the Family tab. On since Dec 2026 (live Stripe keys set).
+  billingEnabled: true
 };
