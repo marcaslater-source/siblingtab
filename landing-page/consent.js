@@ -84,10 +84,56 @@
     document.body.appendChild(box);
   }
 
+
+  // Small, polite invitation to start the free trial. Shows once after a while (or after scrolling),
+  // never at the same time as the analytics banner, and is remembered for 60 days once closed or clicked.
+  var POP_KEY = 'st_trial_popup_until';
+  function popupOk() {
+    if (/thanks/.test(location.pathname)) return false;
+    try { var u = parseInt(localStorage.getItem(POP_KEY) || '0', 10); return !(u && Date.now() < u); } catch (e) { return true; }
+  }
+  function rememberPopup() { try { localStorage.setItem(POP_KEY, String(Date.now() + 60 * 86400000)); } catch (e) {} }
+  function showTrialPopup() {
+    if (document.getElementById('st-trial') || !popupOk()) return;
+    if (document.getElementById('st-consent')) { setTimeout(showTrialPopup, 4000); return; }
+    var st = document.createElement('style');
+    st.textContent =
+      '#st-trial{position:fixed;right:16px;bottom:16px;z-index:9000;width:340px;max-width:calc(100vw - 32px);background:#fff;color:#1d2a2a;' +
+      'border:1.5px solid #1f5c57;border-left:6px solid #e0795a;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:18px 18px 16px;' +
+      'font:17px/1.45 Inter,system-ui,-apple-system,sans-serif}' +
+      '#st-trial b{display:block;font-size:18px;margin:0 36px 6px 0}#st-trial p{margin:0 0 12px}' +
+      '#st-trial .st-go{display:block;text-align:center;background:#1f5c57;color:#fff;font-weight:600;text-decoration:none;padding:13px 16px;border-radius:12px}' +
+      '#st-trial .st-x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;font-size:28px;line-height:1;color:#1f5c57;cursor:pointer;border-radius:10px}' +
+      '#st-trial .st-go:focus-visible,#st-trial .st-x:focus-visible{outline:3px solid #e0795a;outline-offset:2px}';
+    document.head.appendChild(st);
+    var box = document.createElement('div');
+    box.id = 'st-trial';
+    box.setAttribute('role', 'complementary');
+    box.setAttribute('aria-label', 'Free trial');
+    box.innerHTML = '<button type="button" class="st-x" aria-label="Close">&times;</button>' +
+      '<b>Try SiblingTab free for 14 days</b>' +
+      '<p>One shared record of your family’s care costs. $8 CAD a month after the trial. Cancel any time.</p>' +
+      '<a class="st-go" href="https://app.siblingtab.com/#/signup" data-ga-event="early_access_click" data-ga-where="popup">Start your free trial</a>';
+    box.querySelector('.st-x').onclick = function () { rememberPopup(); box.remove(); window.stTrack('trial_popup_close', { link_location: location.pathname }); };
+    box.querySelector('.st-go').addEventListener('click', rememberPopup);
+    document.body.appendChild(box);
+    window.stTrack('trial_popup_view', { link_location: location.pathname });
+  }
+  function scheduleTrialPopup() {
+    if (!popupOk()) return;
+    var done = false;
+    function go() { if (done) return; done = true; window.removeEventListener('scroll', onScroll); showTrialPopup(); }
+    function onScroll() { var h = document.documentElement; if ((window.scrollY + window.innerHeight) / h.scrollHeight > 0.6) go(); }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    setTimeout(go, 25000);
+  }
+
   function init() {
     var choice = getChoice();
     if (choice === 'yes') loadAnalytics();
     else if (choice !== 'no') showBanner();
+
+    scheduleTrialPopup();
 
     // Any link or button with data-ga-event="name" reports that event on click.
     document.addEventListener('click', function (e) {
