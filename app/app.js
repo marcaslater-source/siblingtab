@@ -521,7 +521,11 @@
       h('a', { class: 'resources-card', href: '#/resources' },
         h('span', { class: 'rc-ico', 'aria-hidden': 'true' }, '📚'),
         h('span', null, h('strong', null, 'Free caregiver resources'),
-          h('span', { class: 'muted small' }, 'Tax credit checklist, cost-split spreadsheet and CRA links'))));
+          h('span', { class: 'muted small' }, 'Tax credit checklist, cost-split spreadsheet and CRA links'))),
+      h('a', { class: 'resources-card', href: 'https://siblingtab.com/help/', target: '_blank', rel: 'noopener' },
+        h('span', { class: 'rc-ico', 'aria-hidden': 'true' }, '▶️'),
+        h('span', null, h('strong', null, 'Help videos'),
+          h('span', { class: 'muted small' }, 'Short step-by-step videos: invite a sibling, add an expense, tax time'))));
   }
 
   // Shrink photos before upload so they're quick on phones and use less storage.
