@@ -122,6 +122,8 @@ form.inline .field { flex: 1; }
 .avatar.lg { width: 88px; height: 88px; font-size: 1.8rem; }
 .pair { display: inline-flex; flex: none; }
 .pair .avatar + .avatar { margin-left: -8px; }
+.help-link { margin-right: 14px; }
+.watch a { font-weight: 600; }
 .account-link { display: inline-flex; align-items: center; gap: 8px; }
 .photo-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
 .photo-row .actions { margin: 0; }

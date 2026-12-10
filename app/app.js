@@ -238,9 +238,15 @@
     }
   }
 
+  // Short "watch how" help videos live on the website's Help page.
+  function watchLink(slug, text) {
+    return h('p', { class: 'small watch no-print' }, h('a', { href: 'https://siblingtab.com/help/#' + slug, target: '_blank', rel: 'noopener' }, '▶ ' + (text || 'Watch a short video: how to do this')));
+  }
+
   function renderTopbar() {
     topRight.replaceChildren();
     if (me() && !state.recovering) {
+      append(topRight, h('a', { class: 'link help-link', href: 'https://siblingtab.com/help/', target: '_blank', rel: 'noopener', title: 'Help videos' }, 'Help'));
       append(topRight, h('a', { class: 'link account-link', href: '#/account', title: 'Your account' },
         avatar(me().id, 'sm', me().email), h('span', null, 'Account')));
     }
@@ -450,6 +456,7 @@
     render(h('section', { class: 'card narrow' },
       h('h1', null, 'Join “', row.family_name, '”'),
       h('p', null, 'You’ll be able to see and add shared care expenses for this family.'),
+      watchLink('join', 'Watch: how joining works'),
       h('form', {
         class: 'stack', onsubmit: async function (ev) {
           ev.preventDefault(); busy(btn, true);
@@ -581,7 +588,8 @@
           h('label', { class: 'btn primary block choice', for: 'receipt-pick' }, '📷 Take or upload a photo of the receipt'),
           pick,
           h('p', { class: 'muted small' }, 'We’ll read the amount, date and store for you. You just check it and save.'),
-          h('a', { class: 'btn block choice', href: '#/f/' + f.id + '/add/manual' }, '✏️ Enter an expense manually'))));
+          h('a', { class: 'btn block choice', href: '#/f/' + f.id + '/add/manual' }, '✏️ Enter an expense manually'),
+          watchLink('receipt', 'Watch: adding a receipt photo'), watchLink('manual', 'Watch: entering an expense by hand'))));
   }
 
   function viewExpenseForm(eid, mode) {
@@ -930,7 +938,7 @@
       h('section', { class: 'card' },
         h('h2', null, 'Invite family'),
         h('p', null, 'Each sibling uses their own account. Send them a link by text or email and they’ll be able to see and add expenses.'),
-        inviteBtn, linkBox),
+        inviteBtn, linkBox, watchLink('invite')),
       h('section', { class: 'card' },
         h('h2', null, 'Settings'),
         h('form', {
@@ -1053,7 +1061,7 @@
         field('Tax year', sel),
         h('p', null, 'What each of you paid in ', h('strong', null, year), ', sorted by how the CRA usually treats it. ',
           'Generally the sibling who paid a bill is the one who can claim it. Tap a group to see the expenses.'),
-        h('div', { class: 'actions no-print' }, packBtn, printBtn, csvBtn)),
+        h('div', { class: 'actions no-print' }, packBtn, printBtn, csvBtn), watchLink('tax')),
       people.length ? people : h('section', { class: 'card' }, h('p', { class: 'muted' }, 'No expenses in ' + year + ', only paybacks.')),
       h('section', { class: 'card' },
         h('h2', null, 'Before you file'),
