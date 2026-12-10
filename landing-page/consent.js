@@ -90,6 +90,7 @@
   var POP_KEY = 'st_trial_popup_until';
   function popupOk() {
     if (/thanks/.test(location.pathname)) return false;
+    if (location.pathname === '/' || /^\/index\.html$/.test(location.pathname)) return false; // the home page already has the trial button
     try { var u = parseInt(localStorage.getItem(POP_KEY) || '0', 10); return !(u && Date.now() < u); } catch (e) { return true; }
   }
   function rememberPopup() { try { localStorage.setItem(POP_KEY, String(Date.now() + 60 * 86400000)); } catch (e) {} }

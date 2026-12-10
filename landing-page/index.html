@@ -50,8 +50,6 @@ nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0
 .early-tag{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--coral)}
 .hero .early p{margin:6px 0 14px;font-size:16px;color:var(--ink)}
 .early-btn{display:inline-block;padding:14px 24px;background:var(--teal);color:#fff;font-weight:600;text-decoration:none;border-radius:12px}
-.how-link{display:block;margin:6px 0 0;padding:12px 0;font-weight:600;color:var(--teal);text-decoration:underline}
-@media (max-width:480px){.how-link{display:block;margin:6px 0 0;text-align:center}}
 .early-btn:hover{background:var(--teal-d)}
 .early-btn:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 @media (max-width:480px){.early-btn{display:block;text-align:center}}
@@ -142,17 +140,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px;display:flex;justif
     <div class="early-tag">Open now</div>
     <p><strong>Try it free for 14 days.</strong> Then $8 CAD a month for your whole family. Cancel any time.</p>
     <a class="early-btn" href="https://app.siblingtab.com/#/signup" data-ga-event="early_access_click" data-ga-where="hero">Start your free trial &rarr;</a>
-    <a class="how-link" href="#how" data-ga-event="how_it_works_click" data-ga-where="hero">&#9654; See how it works (1 minute)</a>
    </div>
-   <p class="fine" style="margin-top:22px">Not ready yet? Get the free checklist and occasional updates by email:</p>
-   <form class="signup" name="waitlist" method="POST" action="https://formspree.io/f/xwlopowy" data-fs data-next="thanks.html">
-    <input type="hidden" name="form" value="waitlist">
-    <input type="hidden" name="source" value="hero">
-    <input type="text" name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <input type="email" name="email" placeholder="you@example.com" required aria-label="Email address">
-    <button type="submit">Send me updates</button>
-    <div class="fine"><label><input type="checkbox" name="consent" value="yes" required> Send me the free caregiver tax checklist and occasional SiblingTab news. Unsubscribe anytime.</label></div>
-   </form>
    <p class="cdn">Made in Toronto · Your data stays in Canada · Built around CRA rules · Prices in CAD</p>
   </div>
   <div class="hero-img" id="how"><video id="how-video" controls playsinline preload="none" poster="img/overview-poster.jpg" aria-label="See how SiblingTab works, about one minute. Captions, no sound." style="width:min(300px,86vw);aspect-ratio:430/932;height:auto;border-radius:20px;background:#111;box-shadow:0 20px 40px rgba(31,92,87,.25)"><source src="help/videos/00-overview.mp4" type="video/mp4"></video></div>
@@ -250,7 +238,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px;display:flex;justif
 <section class="band">
  <div class="wrap faq">
   <h2>Questions</h2>
-  <details><summary>Is SiblingTab ready to use?</summary><p>Yes. It's open now at <a href="https://app.siblingtab.com/#/signup">app.siblingtab.com</a>. Start with a 14-day free trial, then it's $8 CAD a month for your whole family. You add a card when you start the trial and are charged when it ends, unless you cancel first. You can cancel any time. More features are on the way, and you can sign up above for updates.</p></details>
+  <details><summary>Try it free for 14 days</summary><p>Yes. It's open now at <a href="https://app.siblingtab.com/#/signup">app.siblingtab.com</a>. Start with a 14-day free trial, then it's $8 CAD a month for your whole family. You add a card when you start the trial and are charged when it ends, unless you cancel first. You can cancel any time. More features are on the way, and you can sign up above for updates.</p></details>
   <details><summary>Is this tax advice?</summary><p>No. SiblingTab organizes your receipts and records around Canadian tax rules so you or your accountant can file accurately. Always confirm your claims with CRA or a tax professional.</p></details>
   <details><summary>Where is my family's data stored?</summary><p>In Canada. We'll never sell your data or show you ads.</p></details>
   <details><summary>Do all my siblings need to sign up?</summary><p>No. One person can start the family tab and invite others whenever they're ready. A monthly summary email, for siblings who'd rather not log in, is available: each person can switch it on in their Account page.</p></details>
@@ -281,7 +269,7 @@ document.querySelectorAll('form[data-fs]').forEach(function(f){
 });
 </script>
 <script src="/campaign.js?v=1" defer></script>
-<script src="/consent.js?v=3" defer></script>
+<script src="/consent.js?v=4" defer></script>
 <script>(function(){var v=document.getElementById('how-video');if(v){[].forEach.call(document.querySelectorAll('a[href="#how"]'),function(a){a.addEventListener('click',function(){var p=v.play();if(p&&p.catch)p.catch(function(){});});});}if(v)v.addEventListener('play',function(){if(window.stTrack)window.stTrack('overview_play',{});},{once:true});})();</script>
 </body>
 </html>
