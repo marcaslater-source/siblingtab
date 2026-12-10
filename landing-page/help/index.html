@@ -13,19 +13,23 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../guides/guides.css?v=1">
 <style>
-.vid{margin:0;padding:1rem 0;scroll-margin-top:1rem}
-.vid h2{font-size:1.6rem}
-.vid p,.vid li{font-size:1.2rem;line-height:1.5}
-.vid video{display:block;width:100%;max-width:430px;height:auto;background:#111;border-radius:14px;margin:1rem 0}
+.vid{margin:0;padding:.5rem 0 1rem;scroll-margin-top:1rem;display:grid;grid-template-columns:1fr;grid-template-areas:"h" "v" "p" "s";gap:0 2rem;justify-items:center;text-align:center}
+.vid h2{grid-area:h;font-size:1.5rem;margin:.2rem 0 .7rem}
+.vid>p{grid-area:p;font-size:1.05rem;line-height:1.45;color:#5a6666;margin:0 0 .8rem}
+.vid video{grid-area:v;display:block;width:min(100%,calc(min(72vh,780px)*.461));height:auto;aspect-ratio:430/932;background:#111;border-radius:16px;margin:0 auto 1.2rem;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.vid ol{grid-area:s;text-align:left;font-size:1.05rem;line-height:1.5;margin:0;padding-left:1.4rem;max-width:34rem;align-self:start}
+.vid li{margin:.35rem 0}
+@media (min-width:860px){.vid{grid-template-columns:min(340px,calc(66vh*.461)) 1fr;grid-template-areas:"v h" "v p" "v s";grid-template-rows:auto auto 1fr;justify-items:start;text-align:left;gap:0 2.5rem}.vid video{margin:0;width:100%}.vid h2{margin-top:1rem}}
 .pick{font-size:1.25rem;font-weight:600;margin:1.6rem 0 .6rem}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 1.4rem}
-.tabs button{font:600 1.15rem/1.3 Inter,system-ui,sans-serif;text-align:left;min-height:64px;padding:12px 14px;border:2px solid #1f5c57;border-radius:12px;background:#fff;color:#1f5c57;cursor:pointer}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 1rem}
+.tabs button{font:600 1.05rem/1.25 Inter,system-ui,sans-serif;text-align:center;min-height:56px;padding:8px 10px;border:2px solid #1f5c57;border-radius:12px;background:#fff;color:#1f5c57;cursor:pointer}
 .tabs button[aria-selected="true"]{background:#1f5c57;color:#fff}
 .tabs button:focus-visible{outline:3px solid #e0795a;outline-offset:2px}
 .tabs button:last-child:nth-child(odd){grid-column:1/-1}
 .js .vid[hidden]{display:none}
 .nojs-note{display:none}
-@media (max-width:520px){.tabs{grid-template-columns:1fr}}
+@media (min-width:860px){.tabs{grid-template-columns:repeat(5,1fr)}.tabs button:last-child:nth-child(odd){grid-column:auto}}
+.hd h1{font-size:1.9rem;margin:.2rem 0 .4rem}.hd .lede{font-size:1.05rem;margin:0 0 .6rem}.pick{margin:1rem 0 .5rem}
 </style>
 </head>
 <body>
@@ -38,16 +42,16 @@
   </div>
  </nav>
 </header>
-<main class="read">
-<div class="eyebrow">Help</div>
+<main class="read" style="max-width:62rem">
+<div class="hd"><div class="eyebrow">Help</div>
 <h1>Help videos: how to use SiblingTab</h1>
-<p class="lede">Short step-by-step videos, with the steps written out below each one. Pick a topic to begin.</p>
+<p class="lede">Short step-by-step videos, with the steps written out below each one. Pick a topic to begin.</p></div>
 <p class="pick" id="pick">Choose a topic</p>
 <div class="tabs" role="tablist" aria-labelledby="pick" hidden>
-<button type="button" role="tab" id="tab-invite" aria-controls="invite" aria-selected="false" tabindex="-1">Invite a brother or sister</button>
-<button type="button" role="tab" id="tab-manual" aria-controls="manual" aria-selected="false" tabindex="-1">Add an expense by typing</button>
-<button type="button" role="tab" id="tab-receipt" aria-controls="receipt" aria-selected="false" tabindex="-1">Add an expense from a receipt photo</button>
-<button type="button" role="tab" id="tab-tax" aria-controls="tax" aria-selected="false" tabindex="-1">Use the Tax time page</button>
+<button type="button" role="tab" id="tab-invite" aria-controls="invite" aria-selected="false" tabindex="-1">Invite a sibling</button>
+<button type="button" role="tab" id="tab-manual" aria-controls="manual" aria-selected="false" tabindex="-1">Type in an expense</button>
+<button type="button" role="tab" id="tab-receipt" aria-controls="receipt" aria-selected="false" tabindex="-1">Add a receipt photo</button>
+<button type="button" role="tab" id="tab-tax" aria-controls="tax" aria-selected="false" tabindex="-1">Tax time</button>
 <button type="button" role="tab" id="tab-join" aria-controls="join" aria-selected="false" tabindex="-1">Join your family</button>
 </div>
 <section class="vid" id="invite" role="tabpanel" aria-labelledby="tab-invite">
