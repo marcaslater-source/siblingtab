@@ -218,6 +218,7 @@
         if (tab === 'balances') return viewBalances();
         if (tab === 'family') return viewFamily();
         if (tab === 'export') return viewExport();
+        if (tab === 'package' && parts[3]) return viewTaxPackage(parts[3]);
       }
 
       // Home: open the family you used last, or the only one, or show the list.
@@ -1006,6 +1007,7 @@
       window.print();
     } }, 'Print or save as PDF');
 
+    var packBtn = h('a', { class: 'btn primary', href: '#/f/' + f.id + '/package/' + year }, 'Create tax package');
     var summary = L.taxSummary(f.members, f.expenses, year);
     var people = summary.map(function (p) {
       var groups = L.TAX_GROUPS.filter(function (g) { return p.groups[g.key]; }).map(function (g) {
@@ -1037,7 +1039,7 @@
         field('Tax year', sel),
         h('p', null, 'What each of you paid in ', h('strong', null, year), ', sorted by how the CRA usually treats it. ',
           'Generally the sibling who paid a bill is the one who can claim it. Tap a group to see the expenses.'),
-        h('div', { class: 'actions no-print' }, printBtn, csvBtn)),
+        h('div', { class: 'actions no-print' }, packBtn, printBtn, csvBtn)),
       people.length ? people : h('section', { class: 'card' }, h('p', { class: 'muted' }, 'No expenses in ' + year + ', only paybacks.')),
       h('section', { class: 'card' },
         h('h2', null, 'Before you file'),
@@ -1048,6 +1050,67 @@
           h('li', null, 'Siblings can often also share the Canada caregiver credit for the same parent, up to one full claim in total.')),
         h('p', { class: 'small no-print' }, h('a', { href: '#/resources' }, 'Caregiver tax checklist and CRA links')),
         h('p', { class: 'muted small' }, 'For informational purposes only. This is a way to organize your records, not tax advice. Confirm your claims with the CRA or a tax professional.')));
+  }
+
+  // Year-end tax package: one printable report per sibling with totals by category, an itemized list and
+  // every receipt photo, ready to save as a PDF or hand to an accountant.
+  function viewTaxPackage(year) {
+    var f = state.fam;
+    var summary = L.taxSummary(f.members, f.expenses, year);
+    var back = h('a', { class: 'btn no-print', href: '#/f/' + f.id + '/export' }, 'Back to Tax time');
+    var printBtn = h('button', { class: 'btn primary', type: 'button', onclick: function () { window.print(); } }, 'Print or save as PDF');
+    if (!summary.length) {
+      return render(famHeader('export'), h('section', { class: 'card' },
+        h('h2', null, 'Tax package ' + year), h('p', { class: 'muted' }, 'No expenses in ' + year + ' yet.'), back));
+    }
+    var receiptNo = 0, receipts = [];
+    var pages = summary.map(function (p) {
+      var all = [];
+      L.TAX_GROUPS.forEach(function (g) { if (p.groups[g.key]) p.groups[g.key].expenses.forEach(function (e) { all.push({ e: e, g: g }); }); });
+      all.sort(function (a, b) { return a.e.spent_on < b.e.spent_on ? -1 : a.e.spent_on > b.e.spent_on ? 1 : 0; });
+      var rows = all.map(function (x) {
+        var ref = '';
+        if (x.e.receipt_path) { receiptNo++; ref = 'R' + receiptNo; receipts.push({ ref: ref, e: x.e, who: p.user_id }); }
+        return h('tr', null, h('td', null, x.e.spent_on), h('td', null, x.e.description),
+          h('td', null, L.categoryLabel(x.e.category)), h('td', { class: 'amt' }, L.formatCents(x.e.amount_cents)),
+          h('td', null, ref || 'none'));
+      });
+      var catRows = L.TAX_GROUPS.filter(function (g) { return p.groups[g.key]; }).map(function (g) {
+        var d = p.groups[g.key];
+        return h('tr', null, h('td', null, g.label), h('td', null, String(d.count)), h('td', { class: 'amt' }, L.formatCents(d.total_cents)));
+      });
+      return h('section', { class: 'card pack-page' },
+        h('h2', null, nameOf(p.user_id) + ': eligible expense summary, ' + year),
+        h('p', { class: 'muted small' }, f.name + ' · prepared with SiblingTab on ' + new Date().toISOString().slice(0, 10)),
+        h('h3', null, 'Totals by group'),
+        h('table', { class: 'pack-table' }, h('thead', null, h('tr', null, h('th', null, 'Group'), h('th', null, 'Items'), h('th', { class: 'amt' }, 'Total'))),
+          h('tbody', null, catRows),
+          h('tfoot', null, h('tr', null, h('th', null, 'All expenses paid'), h('th', null, String(all.length)), h('th', { class: 'amt' }, L.formatCents(p.total_cents))))),
+        h('h3', null, 'Itemized list'),
+        h('table', { class: 'pack-table' }, h('thead', null, h('tr', null, h('th', null, 'Date'), h('th', null, 'Description'), h('th', null, 'Category'), h('th', { class: 'amt' }, 'Amount'), h('th', null, 'Receipt'))),
+          h('tbody', null, rows)),
+        h('p', { class: 'muted small' }, 'Groups show how the CRA usually treats each kind of expense. Only the part of a medical total above the CRA minimum counts. Receipt photos follow this summary, labelled R1, R2 and so on.'));
+    });
+    var receiptBox = h('section', { class: 'card pack-receipts' }, h('h2', null, 'Receipts'),
+      receipts.length ? h('p', { class: 'muted small no-print' }, 'Loading receipt photos…') : h('p', { class: 'muted' }, 'No receipt photos were attached for ' + year + '.'));
+    render(famHeader('export'),
+      h('section', { class: 'card no-print' }, h('h2', null, 'Tax package ' + year),
+        h('p', null, 'One summary for each person who paid, with every receipt photo included. Choose Print or save as PDF to keep or share it.'),
+        h('div', { class: 'actions' }, printBtn, back)),
+      pages, receiptBox,
+      h('p', { class: 'muted small' }, 'For informational purposes only. This organizes your records and is not tax advice. Confirm your claims with the CRA or a tax professional.'));
+    if (receipts.length) {
+      sb.storage.from('receipts').createSignedUrls(receipts.map(function (r) { return r.e.receipt_path; }), 3600).then(function (res) {
+        var urls = (res && res.data) || [];
+        var items = receipts.map(function (r, i) {
+          var u = urls[i] && urls[i].signedUrl;
+          return h('figure', { class: 'pack-receipt' },
+            h('figcaption', null, r.ref + ' · ' + r.e.spent_on + ' · ' + r.e.description + ' · ' + L.formatCents(r.e.amount_cents)),
+            u ? h('img', { src: u, alt: 'Receipt ' + r.ref, loading: 'eager' }) : h('p', { class: 'muted' }, 'Photo unavailable'));
+        });
+        receiptBox.replaceChildren.apply(receiptBox, [h('h2', null, 'Receipts')].concat(items));
+      });
+    }
   }
 
   // Owner-only usage counts, straight from the database. No names, emails or family details.

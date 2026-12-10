@@ -199,6 +199,11 @@ const SHOTS = process.argv[2];
   const csv = fs.readFileSync(await dl.path(), 'utf8');
   console.log('   CSV file:', dl.suggestedFilename()); console.log(csv.split('\r\n').map(l => '   ' + l).join('\n'));
   step('CSV export');
+  await page.getByRole('link', { name: 'Create tax package' }).click();
+  await page.getByRole('heading', { name: /eligible expense summary/ }).first().waitFor(); await shot('tax-package');
+  await page.getByText('Itemized list').first().waitFor();
+  step('tax package shows totals, itemized list and receipts section');
+  await page.getByRole('link', { name: 'Back to Tax time' }).click();
 
   // Replay the walkthrough from the Account page
   await page.getByRole('link', { name: 'Account' }).click();
