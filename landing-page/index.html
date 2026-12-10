@@ -50,6 +50,8 @@ nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0
 .early-tag{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--coral)}
 .hero .early p{margin:6px 0 14px;font-size:16px;color:var(--ink)}
 .early-btn{display:inline-block;padding:14px 24px;background:var(--teal);color:#fff;font-weight:600;text-decoration:none;border-radius:12px}
+.how-link{display:block;margin:6px 0 0;padding:12px 0;font-weight:600;color:var(--teal);text-decoration:underline}
+@media (max-width:480px){.how-link{display:block;margin:6px 0 0;text-align:center}}
 .early-btn:hover{background:var(--teal-d)}
 .early-btn:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 @media (max-width:480px){.early-btn{display:block;text-align:center}}
@@ -140,6 +142,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px;display:flex;justif
     <div class="early-tag">Open now</div>
     <p><strong>Try it free for 14 days.</strong> Then $8 CAD a month for your whole family. Cancel any time.</p>
     <a class="early-btn" href="https://app.siblingtab.com/#/signup" data-ga-event="early_access_click" data-ga-where="hero">Start your free trial &rarr;</a>
+    <a class="how-link" href="#how" data-ga-event="how_it_works_click" data-ga-where="hero">&#9654; See how it works (1 minute)</a>
    </div>
    <p class="fine" style="margin-top:22px">Not ready yet? Get the free checklist and occasional updates by email:</p>
    <form class="signup" name="waitlist" method="POST" action="https://formspree.io/f/xwlopowy" data-fs data-next="thanks.html">
@@ -156,7 +159,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px;display:flex;justif
  </div>
 </header>
 
-<section id="how" style="padding:44px 0 8px">
+<section id="how" style="padding:44px 0 8px;scroll-margin-top:12px">
  <div class="wrap" style="display:grid;grid-template-columns:auto 1fr;gap:44px;align-items:center">
   <video id="how-video" controls playsinline preload="none" poster="img/overview-poster.jpg" style="width:min(270px,100%);aspect-ratio:430/932;height:auto;border-radius:18px;background:#111;box-shadow:0 10px 30px rgba(0,0,0,.18)" aria-label="See how SiblingTab works, about one minute"><source src="help/videos/00-overview.mp4" type="video/mp4"></video>
   <div>
