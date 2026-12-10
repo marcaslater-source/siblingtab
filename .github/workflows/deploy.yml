@@ -47,5 +47,12 @@ jobs:
         if: github.event_name != 'pull_request'
         continue-on-error: true
         run: |
-          ssh -i ~/.ssh/id_deploy -p ${{ secrets.SG_PORT }} ${{ secrets.SG_USER }}@${{ secrets.SG_HOST }} \
-            "site-tools-client domain-all update id=1 flush_cache=1"
+          # Flush every domain and subdomain on the account (the app is a subdomain, so id=1 alone missed it).
+          ssh -i ~/.ssh/id_deploy -p ${{ secrets.SG_PORT }} ${{ secrets.SG_USER }}@${{ secrets.SG_HOST }} '
+            ids=$(site-tools-client domain-all list | grep -o "\"id\": *[0-9]*" | grep -o "[0-9]*")
+            [ -n "$ids" ] || ids=1
+            for id in $ids; do
+              echo "Flushing cache for domain id $id"
+              site-tools-client domain-all update id=$id flush_cache=1 || true
+            done'
+
