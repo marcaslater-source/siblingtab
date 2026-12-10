@@ -216,3 +216,5 @@ form.inline .field { flex: 1; }
 .pack-receipt { margin: 0 0 16px; break-inside: avoid; }
 .pack-receipt img { max-width: 100%; max-height: 90vh; display: block; border: 1px solid #ddd; }
 @media print { .pack-page { break-before: page; } .pack-page:first-of-type { break-before: auto; } }
+
+.plan-focus{border:2px solid var(--teal, #1f5c57);box-shadow:0 0 0 4px rgba(31,92,87,.12)}

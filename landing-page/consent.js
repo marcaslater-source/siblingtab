@@ -114,7 +114,7 @@
     box.innerHTML = '<button type="button" class="st-x" aria-label="Close">&times;</button>' +
       '<b>Try SiblingTab free for 14 days</b>' +
       '<p>One shared record of your family’s care costs. $8 CAD a month after the trial. Cancel any time.</p>' +
-      '<a class="st-go" href="https://app.siblingtab.com/#/signup" data-ga-event="early_access_click" data-ga-where="popup">Start your free trial</a>';
+      '<a class="st-go" href="https://app.siblingtab.com/#/plan" data-ga-event="early_access_click" data-ga-where="popup">Start your free trial</a>';
     box.querySelector('.st-x').onclick = function () { rememberPopup(); box.remove(); window.stTrack('trial_popup_close', { link_location: location.pathname }); };
     box.querySelector('.st-go').addEventListener('click', rememberPopup);
     document.body.appendChild(box);

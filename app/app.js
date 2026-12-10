@@ -7,6 +7,7 @@
   var appEl = document.getElementById('app');
   var topRight = document.getElementById('topbar-right');
   var PENDING_INVITE = 'siblingtab.pendingInvite';
+  var PENDING_PLAN = 'siblingtab.pendingPlan'; // set when someone arrives from the website's Start free trial button
 
   // ---------------------------------------------------------------------------
   // Small helpers
@@ -188,7 +189,8 @@
 
     if (!me()) {
       if (parts[0] === 'join' && parts[1]) lsSet(PENDING_INVITE, parts[1]);
-      return viewAuth(parts[0] === 'signup' ? 'signup' : parts[0] === 'reset' ? 'reset' : 'login');
+      if (parts[0] === 'plan') lsSet(PENDING_PLAN, '1');
+      return viewAuth(parts[0] === 'signup' || parts[0] === 'plan' ? 'signup' : parts[0] === 'reset' ? 'reset' : 'login');
     }
 
     if (!(me().id in state.avatars)) loadAvatars([me().id]).then(renderTopbar);
@@ -197,6 +199,9 @@
       if (parts[0] === 'join' && parts[1]) return await viewJoin(parts[1]);
       var pending = lsGet(PENDING_INVITE);
       if (pending) { lsSet(PENDING_INVITE, null); return go('#/join/' + pending); }
+
+      if (parts[0] === 'plan') return await viewPlan();
+      if (lsGet(PENDING_PLAN)) return go('#/plan');
 
       if (parts[0] === 'new') return viewCreateFamily();
       if (parts[0] === 'account') return await viewAccount();
@@ -260,6 +265,20 @@
   function ext(href, text) { return h('a', { href: href, target: '_blank', rel: 'noopener' }, text); }
   function legalLinks() {
     return h('p', { class: 'small links-row' }, ext(TERMS_URL, 'Terms of Use'), ext(PRIVACY_URL, 'Privacy Policy'));
+  }
+
+  // "Start free trial" from the website lands here. Signed-in people go straight to the Plan card on the
+  // Family tab, which shows the trial button, or their trial or plan status with Manage billing.
+  async function viewPlan() {
+    lsSet(PENDING_PLAN, null);
+    var fams = await loadFamilies();
+    state.focusPlan = true;
+    if (!fams.length) return viewCreateFamily(true); // after creating the space they land on the Family tab
+    var last = lsGet('siblingtab.lastFamily');
+    var owned = fams.filter(function (f) { return f.role === 'owner'; });
+    var pick = owned.find(function (f) { return f.family_id === last; }) || owned[0] ||
+      fams.find(function (f) { return f.family_id === last; }) || fams[0];
+    return go('#/f/' + pick.family_id + '/family');
   }
 
   function viewAuth(mode) {
@@ -923,7 +942,13 @@
     var famBtn = h('button', { class: 'btn', type: 'submit' }, 'Save');
 
     var planCard = h('section', { class: 'card', hidden: true });
-    loadPlanCard(f, planCard);
+    loadPlanCard(f, planCard).then(function () {
+      if (!state.focusPlan) return;
+      state.focusPlan = false;
+      if (planCard.hidden) return;
+      planCard.classList.add('plan-focus');
+      planCard.scrollIntoView({ block: 'start' });
+    });
 
     render(famHeader('family'),
       planCard,
