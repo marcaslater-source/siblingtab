@@ -75,7 +75,7 @@
     box.setAttribute('role', 'region');
     box.setAttribute('aria-label', 'Analytics choice');
     box.innerHTML =
-      '<p>Help us improve this site? With your OK, Google Analytics gives us simple visit counts so we can see which pages are helpful. ' +
+      '<p>We use cookies to see which pages are helpful, so we can improve the site. ' +
       'No ads, and nothing is tracked inside the app. <a href="/privacy.html#cookies">Privacy details</a></p>' +
       '<div class="st-btns"><button type="button" class="st-no">No thanks</button>' +
       '<button type="button" class="st-yes">Allow</button></div>';
