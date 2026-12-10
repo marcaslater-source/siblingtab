@@ -207,3 +207,10 @@ form.inline .field { flex: 1; }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
 
 .site-foot { text-align: center; font-size: 13px; padding: 1.5rem 1rem 2rem; }
+
+.pack-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 12px; }
+.pack-table th, .pack-table td { text-align: left; padding: 6px 4px; border-bottom: 1px solid #ddd; vertical-align: top; }
+.pack-table .amt, .pack-table th.amt { text-align: right; white-space: nowrap; }
+.pack-receipt { margin: 0 0 16px; break-inside: avoid; }
+.pack-receipt img { max-width: 100%; max-height: 90vh; display: block; border: 1px solid #ddd; }
+@media print { .pack-page { break-before: page; } .pack-page:first-of-type { break-before: auto; } }
