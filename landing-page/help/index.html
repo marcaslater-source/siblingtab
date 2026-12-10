@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Help videos: how to use SiblingTab</title>
+<title>Help for your family space: how-to videos | SiblingTab</title>
 <meta name="description" content="Short step-by-step videos for SiblingTab: invite a sibling, add an expense, add a receipt photo, and use the Tax time page.">
 <link rel="canonical" href="https://siblingtab.com/help/">
 <link rel="icon" href="../img/logo.svg" type="image/svg+xml">
@@ -19,6 +19,9 @@
 .vid video{grid-area:v;display:block;width:min(100%,calc(min(72vh,780px)*.461));height:auto;aspect-ratio:430/932;background:#111;border-radius:16px;margin:0 auto 1.2rem;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .vid ol{grid-area:s;text-align:left;font-size:1.05rem;line-height:1.5;margin:0;padding-left:1.4rem;max-width:34rem;align-self:start}
 .vid li{margin:.35rem 0}
+.replay{grid-area:v;align-self:center;justify-self:center;z-index:2;font:600 1.1rem Inter,system-ui,sans-serif;padding:14px 22px;border:0;border-radius:12px;background:#1f5c57;color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.replay[hidden]{display:none}
+.replay:focus-visible{outline:3px solid #e0795a;outline-offset:2px}
 @media (min-width:860px){.vid{grid-template-columns:min(340px,calc(66vh*.461)) 1fr;grid-template-areas:"v h" "v p" "v s";grid-template-rows:auto auto 1fr;justify-items:start;text-align:left;gap:0 2.5rem}.vid video{margin:0;width:100%}.vid h2{margin-top:1rem}}
 .pick{font-size:1.25rem;font-weight:600;margin:1.6rem 0 .6rem}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 1rem}
@@ -43,9 +46,9 @@
  </nav>
 </header>
 <main class="read" style="max-width:62rem">
-<div class="hd"><div class="eyebrow">Help</div>
-<h1>Help videos: how to use SiblingTab</h1>
-<p class="lede">Short step-by-step videos, with the steps written out below each one. Pick a topic to begin.</p></div>
+<div class="hd"><div class="eyebrow">Help · for your family space</div>
+<h1>How to use your family space</h1>
+<p class="lede">Short step-by-step videos for when you’ve started or joined a family on SiblingTab, with the steps written out. New here? <a href="/#how">See how SiblingTab works</a>.</p></div>
 <p class="pick" id="pick">Choose a topic</p>
 <div class="tabs" role="tablist" aria-labelledby="pick" hidden>
 <button type="button" role="tab" id="tab-invite" aria-controls="invite" aria-selected="false" tabindex="-1">Invite a sibling</button>
@@ -57,31 +60,31 @@
 <section class="vid" id="invite" role="tabpanel" aria-labelledby="tab-invite">
 <h2>How to invite a brother or sister</h2>
 <p>Send a sibling a link so they can join your family.</p>
-<video controls playsinline preload="metadata" width="430" src="videos/01-invite-a-sibling.mp4" aria-label="How to invite a brother or sister"></video>
+<video controls muted playsinline preload="metadata" width="430" src="videos/01-invite-a-sibling.mp4" aria-label="How to invite a brother or sister"></video>
 <ol><li>Tap <b>Family</b> at the top of the screen.</li><li>Tap <b>Invite family</b>.</li><li>Choose <b>Text message</b> (or Email) and send it to your sibling.</li></ol>
 </section>
 <section class="vid" id="manual" role="tabpanel" aria-labelledby="tab-manual">
 <h2>How to add an expense by typing it in</h2>
 <p>Record something you paid for, without a receipt photo.</p>
-<video controls playsinline preload="metadata" width="430" src="videos/02-add-an-expense-by-hand.mp4" aria-label="How to add an expense by typing it in"></video>
+<video controls muted playsinline preload="metadata" width="430" src="videos/02-add-an-expense-by-hand.mp4" aria-label="How to add an expense by typing it in"></video>
 <ol><li>Tap <b>Add an expense</b>.</li><li>Tap <b>Enter an expense manually</b>.</li><li>Type the amount and what it was for, then pick a category.</li><li>Tap <b>Add expense</b> to save.</li></ol>
 </section>
 <section class="vid" id="receipt" role="tabpanel" aria-labelledby="tab-receipt">
 <h2>How to add an expense with a photo of the receipt</h2>
 <p>Take a picture and SiblingTab fills in the details for you.</p>
-<video controls playsinline preload="metadata" width="430" src="videos/03-add-an-expense-with-a-receipt-photo.mp4" aria-label="How to add an expense with a photo of the receipt"></video>
+<video controls muted playsinline preload="metadata" width="430" src="videos/03-add-an-expense-with-a-receipt-photo.mp4" aria-label="How to add an expense with a photo of the receipt"></video>
 <ol><li>Tap <b>Add an expense</b>.</li><li>Tap <b>Take or upload a photo of the receipt</b>.</li><li>Wait a few seconds while the receipt is read.</li><li>Check the amount, date and store, then tap <b>Add expense</b>.</li></ol>
 </section>
 <section class="vid" id="tax" role="tabpanel" aria-labelledby="tab-tax">
 <h2>How to use the Tax time page</h2>
 <p>See what each person paid, and get your receipts ready for the CRA.</p>
-<video controls playsinline preload="metadata" width="430" src="videos/04-tax-time-page.mp4" aria-label="How to use the Tax time page"></video>
+<video controls muted playsinline preload="metadata" width="430" src="videos/04-tax-time-page.mp4" aria-label="How to use the Tax time page"></video>
 <ol><li>Tap <b>Tax time</b> at the top of the screen.</li><li>Tap a group to see the expenses inside it.</li><li>Use <b>Create tax package</b> or <b>Download spreadsheet</b> to share with your accountant.</li></ol>
 </section>
 <section class="vid" id="join" role="tabpanel" aria-labelledby="tab-join">
 <h2>How to join your family</h2>
 <p>For when a sibling has sent you an invite link.</p>
-<video controls playsinline preload="metadata" width="430" src="videos/05-join-your-family.mp4" aria-label="How to join your family"></video>
+<video controls muted playsinline preload="metadata" width="430" src="videos/05-join-your-family.mp4" aria-label="How to join your family"></video>
 <ol><li>Tap the link in the message your sibling sent you.</li><li>Tap <b>New here? Create an account</b> and enter your email and a password.</li><li>Type your first name and tap <b>Join family</b>.</li></ol>
 </section>
 <p>Need more help? Write to <a href="mailto:hello@siblingtab.com">hello@siblingtab.com</a> and we'll help.</p>
@@ -95,8 +98,13 @@
 (function(){
 var tabs=[].slice.call(document.querySelectorAll('[role=tab]')),panels=tabs.map(function(t){return document.getElementById(t.getAttribute('aria-controls'));}),list=document.querySelector('.tabs');
 if(!tabs.length)return;
+var started=false;
+panels.forEach(function(p){var v=p.querySelector('video'),b=document.createElement('button');b.type='button';b.className='replay';b.hidden=true;b.textContent='\u25B6 Watch again';v.after(b);v.addEventListener('ended',function(){b.hidden=false;});v.addEventListener('play',function(){b.hidden=true;});b.addEventListener('click',function(){playIt(v);});});
 document.documentElement.className+=' js';list.hidden=false;
-function show(i,focus,push){tabs.forEach(function(t,j){var on=j===i;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;panels[j].hidden=!on;});
+var calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function playIt(v){if(calm)return;v.currentTime=0;var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}
+function show(i,focus,push){tabs.forEach(function(t,j){var on=j===i;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;panels[j].hidden=!on;var v=panels[j].querySelector('video');if(v&&!on){v.pause();}});
+ var cur=panels[i].querySelector('video');if(cur&&started)playIt(cur);
  if(focus)tabs[i].focus();
  if(push&&history.replaceState)history.replaceState(null,'','#'+panels[i].id);
  if(window.stTrack)window.stTrack('help_tab',{tab:panels[i].id});}
@@ -109,7 +117,7 @@ tabs.forEach(function(t,i){
   else if(e.key==='Home')n=0;else if(e.key==='End')n=tabs.length-1;
   if(n!==null){e.preventDefault();show(n,true,true);}});
 });
-window.addEventListener('hashchange',fromHash);fromHash();
+window.addEventListener('hashchange',fromHash);fromHash();started=true;(function(){var v=document.querySelector('.vid:not([hidden]) video');if(v)playIt(v);})();
 if(location.hash){var top=function(){window.scrollTo(0,0);};setTimeout(top,0);setTimeout(top,200);window.addEventListener('load',top);}
 })();
 </script>
