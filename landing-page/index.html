@@ -21,7 +21,7 @@
 <meta name="twitter:title" content="SiblingTab · Share the cost of caring for Mom or Dad, fairly">
 <meta name="twitter:description" content="One shared tab for siblings caring for an aging parent in Canada. Track who paid what, keep CRA-ready receipts, and split the work fairly.">
 <meta name="twitter:image" content="https://siblingtab.com/img/og-image.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://siblingtab.com/#org", "name": "SiblingTab", "url": "https://siblingtab.com/", "logo": "https://siblingtab.com/img/apple-touch-icon.png", "email": "hello@siblingtab.com"}, {"@type": "WebSite", "@id": "https://siblingtab.com/#site", "url": "https://siblingtab.com/", "name": "SiblingTab", "inLanguage": "en-CA", "publisher": {"@id": "https://siblingtab.com/#org"}}, {"@type": "SoftwareApplication", "name": "SiblingTab", "url": "https://app.siblingtab.com", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "description": "A shared expense tracker for Canadian siblings caring for a parent: receipts, one family record and CSV export. Early access.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD", "description": "Free during early access"}, "publisher": {"@id": "https://siblingtab.com/#org"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "When does SiblingTab launch?", "acceptedAnswer": {"@type": "Answer", "text": "An early version is open now at app.siblingtab.com. It covers shared expenses with receipt photos, one shared record for the whole family, and a spreadsheet export, and there's no charge while it's in early access. More features are on the way; join the waitlist to hear about them."}}, {"@type": "Question", "name": "Is this tax advice?", "acceptedAnswer": {"@type": "Answer", "text": "No. SiblingTab organizes your receipts and records around Canadian tax rules so you or your accountant can file accurately. Always confirm your claims with CRA or a tax professional."}}, {"@type": "Question", "name": "Where is my family's data stored?", "acceptedAnswer": {"@type": "Answer", "text": "In Canada. We'll never sell your data or show you ads."}}, {"@type": "Question", "name": "Do all my siblings need to sign up?", "acceptedAnswer": {"@type": "Answer", "text": "No. One person can start the family tab and invite others whenever they're ready. A monthly summary email, for siblings who'd rather not log in, is available: each person can switch it on in their Account page."}}, {"@type": "Question", "name": "Does it work in Quebec?", "acceptedAnswer": {"@type": "Answer", "text": "Yes for tracking and splitting. Quebec-specific tax credit tagging is on our list."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://siblingtab.com/#org", "name": "SiblingTab", "url": "https://siblingtab.com/", "logo": "https://siblingtab.com/img/apple-touch-icon.png", "email": "hello@siblingtab.com"}, {"@type": "WebSite", "@id": "https://siblingtab.com/#site", "url": "https://siblingtab.com/", "name": "SiblingTab", "inLanguage": "en-CA", "publisher": {"@id": "https://siblingtab.com/#org"}}, {"@type": "SoftwareApplication", "name": "SiblingTab", "url": "https://app.siblingtab.com", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "description": "A shared expense tracker for Canadian siblings caring for a parent: receipts, one family record and CSV export. 14-day free trial.", "offers": {"@type": "Offer", "price": "8", "priceCurrency": "CAD", "description": "14-day free trial, then $8 CAD per month per family"}, "publisher": {"@id": "https://siblingtab.com/#org"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is SiblingTab ready to use?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It's open now at app.siblingtab.com. Start with a 14-day free trial, then it's $8 CAD a month for your whole family. You add a card when you start the trial and are charged when it ends, unless you cancel first. You can cancel any time."}}, {"@type": "Question", "name": "Is this tax advice?", "acceptedAnswer": {"@type": "Answer", "text": "No. SiblingTab organizes your receipts and records around Canadian tax rules so you or your accountant can file accurately. Always confirm your claims with CRA or a tax professional."}}, {"@type": "Question", "name": "Where is my family's data stored?", "acceptedAnswer": {"@type": "Answer", "text": "In Canada. We'll never sell your data or show you ads."}}, {"@type": "Question", "name": "Do all my siblings need to sign up?", "acceptedAnswer": {"@type": "Answer", "text": "No. One person can start the family tab and invite others whenever they're ready. A monthly summary email, for siblings who'd rather not log in, is available: each person can switch it on in their Account page."}}, {"@type": "Question", "name": "Does it work in Quebec?", "acceptedAnswer": {"@type": "Answer", "text": "Yes for tracking and splitting. Quebec-specific tax credit tagging is on our list."}}]}]}</script>
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -135,19 +135,20 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px;display:flex;justif
    <div class="eyebrow"><span aria-hidden="true">🍁</span> For Canadian families caring for a parent</div>
    <h1 style="margin-top:14px">Caring for a loved one takes a team. Keep track of it together.</h1>
    <p class="lede">SiblingTab is one shared tab for your family: who paid what, every receipt ready for CRA, and a clear view of who's doing the driving, the calls and the visits.</p>
+   <div class="early">
+    <div class="early-tag">Open now</div>
+    <p><strong>Try it free for 14 days.</strong> Then $8 CAD a month for your whole family. Cancel any time.</p>
+    <a class="early-btn" href="https://app.siblingtab.com/#/signup" data-ga-event="early_access_click" data-ga-where="hero">Start your free trial &rarr;</a>
+   </div>
+   <p class="fine" style="margin-top:22px">Not ready yet? Get the free checklist and occasional updates by email:</p>
    <form class="signup" name="waitlist" method="POST" action="https://formspree.io/f/xwlopowy" data-fs data-next="thanks.html">
     <input type="hidden" name="form" value="waitlist">
     <input type="hidden" name="source" value="hero">
     <input type="text" name="_gotcha" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
     <input type="email" name="email" placeholder="you@example.com" required aria-label="Email address">
-    <button type="submit">Join the waitlist</button>
-    <div class="fine"><label><input type="checkbox" name="consent" value="yes" required> Email me when SiblingTab launches and send the free caregiver tax checklist. Unsubscribe anytime.</label></div>
+    <button type="submit">Send me updates</button>
+    <div class="fine"><label><input type="checkbox" name="consent" value="yes" required> Send me the free caregiver tax checklist and occasional SiblingTab news. Unsubscribe anytime.</label></div>
    </form>
-   <div class="early">
-    <div class="early-tag">Early access is open</div>
-    <p><strong>Want to start now?</strong> Try the early version: shared expenses, receipt photos and one shared record for the whole family.</p>
-    <a class="early-btn" href="https://app.siblingtab.com/#/signup" data-ga-event="early_access_click" data-ga-where="hero">Try the early version &rarr;</a>
-   </div>
    <p class="cdn">Made in Toronto · Your data stays in Canada · Built around CRA rules · Prices in CAD</p>
   </div>
   <div class="hero-img"><img src="img/s1.png" width="720" height="1480" fetchpriority="high" alt="SiblingTab app showing a month of shared care expenses split between three siblings"></div>
@@ -216,7 +217,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px;display:flex;justif
       <option>Ontario</option><option>British Columbia</option><option>Alberta</option><option>Quebec</option><option>Manitoba</option><option>Saskatchewan</option><option>Nova Scotia</option><option>New Brunswick</option><option>Newfoundland and Labrador</option><option>Prince Edward Island</option><option>Territories</option><option>Outside Canada</option>
      </select>
      <button type="submit">Send me the checklist</button>
-     <div class="fine"><label><input type="checkbox" name="consent" value="yes" required> Send me the checklist and email me when SiblingTab launches. Unsubscribe anytime. <a href="privacy.html">Privacy</a></label></div>
+     <div class="fine"><label><input type="checkbox" name="consent" value="yes" required> Send me the checklist and occasional SiblingTab news. Unsubscribe anytime. <a href="privacy.html">Privacy</a></label></div>
     </form>
    </div>
    <div class="files">
@@ -232,12 +233,12 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px;display:flex;justif
   <div>
    <div class="eyebrow">Pricing</div>
    <h2 style="margin-top:10px">One price for the whole family.</h2>
-   <p class="lede" style="margin-top:16px">Less than a hospital parking stub, split between however many siblings you have. Waitlist families get a founding-member discount.</p>
+   <p class="lede" style="margin-top:16px">Less than a hospital parking stub, split between however many siblings you have. Try it free for 14 days, and cancel any time.</p>
   </div>
   <div class="pcard">
    <div class="amount">$8 <small>CAD / month per family</small></div>
-   <p style="color:var(--muted);margin:6px 0 18px">or $79 / year. Invite every sibling, spouse and helper at no extra cost.</p>
-   <a href="#checklist"><button type="button" style="width:100%">Join the waitlist</button></a>
+   <p style="color:var(--muted);margin:6px 0 18px">14-day free trial. Invite every sibling, spouse and helper at no extra cost. Cancel any time.</p>
+   <a href="https://app.siblingtab.com/#/signup" data-ga-event="early_access_click" data-ga-where="pricing"><button type="button" style="width:100%">Start your free trial</button></a>
   </div>
  </div>
 </section>
@@ -245,7 +246,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:14px;display:flex;justif
 <section class="band">
  <div class="wrap faq">
   <h2>Questions</h2>
-  <details><summary>When does SiblingTab launch?</summary><p>An early version is open now at <a href="https://app.siblingtab.com/#/signup">app.siblingtab.com</a>. It covers shared expenses with receipt photos, one shared record for the whole family, and a spreadsheet export, and there's no charge while it's in early access. More features are on the way; join the waitlist to hear about them.</p></details>
+  <details><summary>Is SiblingTab ready to use?</summary><p>Yes. It's open now at <a href="https://app.siblingtab.com/#/signup">app.siblingtab.com</a>. Start with a 14-day free trial, then it's $8 CAD a month for your whole family. You add a card when you start the trial and are charged when it ends, unless you cancel first. You can cancel any time. More features are on the way, and you can sign up above for updates.</p></details>
   <details><summary>Is this tax advice?</summary><p>No. SiblingTab organizes your receipts and records around Canadian tax rules so you or your accountant can file accurately. Always confirm your claims with CRA or a tax professional.</p></details>
   <details><summary>Where is my family's data stored?</summary><p>In Canada. We'll never sell your data or show you ads.</p></details>
   <details><summary>Do all my siblings need to sign up?</summary><p>No. One person can start the family tab and invite others whenever they're ready. A monthly summary email, for siblings who'd rather not log in, is available: each person can switch it on in their Account page.</p></details>
