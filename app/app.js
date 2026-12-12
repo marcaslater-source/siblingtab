@@ -516,8 +516,8 @@
 
     var summary = h('div', { class: 'summary' },
       h('div', null, h('small', null, 'Total shared costs'), h('strong', null, L.formatCents(total))),
-      h('div', null, h('small', null, mine > 0 ? 'You’re owed' : mine < 0 ? 'You owe' : 'You’re'),
-        h('strong', { class: mine > 0 ? 'pos' : mine < 0 ? 'neg' : null }, mine === 0 ? 'All square' : L.formatCents(Math.abs(mine)))));
+      h('div', null, h('small', null, mine > 0 ? 'To get back' : mine < 0 ? 'To pay back' : 'Your balance'),
+        h('strong', { class: mine > 0 ? 'pos' : mine < 0 ? 'neg' : null }, mine === 0 ? 'All even' : L.formatCents(Math.abs(mine)))));
 
     var list = f.expenses.length
       ? h('ul', { class: 'list expenses' }, f.expenses.map(function (e) {
@@ -537,14 +537,8 @@
     render(famHeader('expenses'), summary,
       h('a', { class: 'btn primary block', href: '#/f/' + f.id + '/add' }, '+ Add an expense'),
       list,
-      h('a', { class: 'resources-card', href: '#/resources' },
-        h('span', { class: 'rc-ico', 'aria-hidden': 'true' }, '📚'),
-        h('span', null, h('strong', null, 'Free caregiver resources'),
-          h('span', { class: 'muted small' }, 'Tax credit checklist, cost-split spreadsheet and CRA links'))),
-      h('a', { class: 'resources-card', href: 'https://siblingtab.com/help/', target: '_blank', rel: 'noopener' },
-        h('span', { class: 'rc-ico', 'aria-hidden': 'true' }, '▶️'),
-        h('span', null, h('strong', null, 'Help videos'),
-          h('span', { class: 'muted small' }, 'Short step-by-step videos: invite a sibling, add an expense, tax time'))));
+      h('p', { class: 'help-row small' }, h('a', { href: 'https://siblingtab.com/help/', target: '_blank', rel: 'noopener' }, '▶ Help videos'),
+        ' · ', h('a', { href: '#/resources' }, '📚 Free caregiver resources')));
   }
 
   // Shrink photos before upload so they're quick on phones and use less storage.
@@ -828,11 +822,11 @@
         var involved = s.from === uid || s.to === uid;
         return h('li', { class: 'owe' },
           h('span', { class: 'pair' }, avatar(s.from, 'sm'), avatar(s.to, 'sm')),
-          h('div', { class: 'grow' }, h('strong', null, nameOf(s.from)), ' owes ', h('strong', null, nameOf(s.to))),
+          h('div', { class: 'grow' }, h('strong', null, nameOf(s.from)), ' pays ', h('strong', null, nameOf(s.to))),
           h('span', { class: 'amt' }, L.formatCents(s.amount_cents)),
           involved ? h('button', { class: 'btn small', type: 'button', onclick: function () { settleForm(s); } }, 'Mark paid') : null);
       }))
-      : h('div', { class: 'empty' }, h('p', null, '🎉 Everyone is square.'));
+      : h('div', { class: 'empty' }, h('p', null, '🎉 Everything is even. Nobody needs to pay anyone back.'));
 
     // Former members only appear here if money is still owed to or by them.
     var shown = f.members.filter(function (m) { return !m.left_at || (net[m.user_id] || 0) !== 0; });
@@ -840,11 +834,11 @@
       var v = net[m.user_id] || 0;
       return h('li', null, avatar(m.user_id), h('div', { class: 'grow' }, nameOf(m.user_id)),
         h('span', { class: 'amt ' + (v > 0 ? 'pos' : v < 0 ? 'neg' : '') },
-          v > 0 ? 'is owed ' + L.formatCents(v) : v < 0 ? 'owes ' + L.formatCents(-v) : 'square'));
+          v > 0 ? 'gets back ' + L.formatCents(v) : v < 0 ? 'pays back ' + L.formatCents(-v) : 'even'));
     }));
 
     var history = f.settlements.length ? h('section', { class: 'card' },
-      h('h2', null, 'Payments between siblings'),
+      h('h2', null, 'Payments already made'),
       h('ul', { class: 'list' }, f.settlements.map(function (p) {
         var del = p.created_by === uid ? h('button', {
           class: 'btn small ghost', type: 'button', title: 'Delete this payment record', onclick: async function () {
@@ -860,9 +854,9 @@
       }))) : null;
 
     render(famHeader('balances'),
-      h('section', { class: 'card' }, h('h2', null, 'To even things up'), stepList,
-        h('p', { class: 'muted small' }, 'When someone pays a sibling back (e-Transfer, cash…), tap “Mark paid” to record it.')),
-      h('section', { class: 'card' }, h('h2', null, 'Each person'), perPerson),
+      h('section', { class: 'card' }, h('h2', null, 'Paying each other back'), stepList,
+        h('p', { class: 'muted small' }, 'Once someone has paid a sibling back (e-Transfer, cash…), tap “Mark paid” so the record stays up to date.')),
+      h('section', { class: 'card' }, h('h2', null, 'Where everyone stands'), perPerson),
       history);
   }
 
@@ -968,8 +962,8 @@
         h('h2', null, 'Invite family'),
         h('p', null, 'Each sibling uses their own account. Send them a link by text or email and they’ll be able to see and add expenses.'),
         inviteBtn, linkBox, watchLink('invite')),
-      h('section', { class: 'card' },
-        h('h2', null, 'Settings'),
+      h('details', { class: 'card settings-card' },
+        h('summary', null, h('strong', null, 'Change names')),
         h('form', {
           class: 'inline', onsubmit: async function (ev) {
             ev.preventDefault(); busy(nameBtn, true, '…');
@@ -1088,12 +1082,11 @@
       h('section', { class: 'card' },
         h('h2', null, 'Tax summary'),
         field('Tax year', sel),
-        h('p', null, 'What each of you paid in ', h('strong', null, year), ', sorted by how the CRA usually treats it. ',
-          'Generally the sibling who paid a bill is the one who can claim it. Tap a group to see the expenses.'),
+        h('p', null, 'What each of you paid in ', h('strong', null, year), ', sorted the way the CRA usually treats it. Tap a group to see its expenses.'),
         h('div', { class: 'actions no-print' }, packBtn, printBtn, csvBtn), watchLink('tax')),
       people.length ? people : h('section', { class: 'card' }, h('p', { class: 'muted' }, 'No expenses in ' + year + ', only paybacks.')),
-      h('section', { class: 'card' },
-        h('h2', null, 'Before you file'),
+      h('details', { class: 'card settings-card' },
+        h('summary', null, h('strong', null, 'Good to know before you file')),
         h('ul', { class: 'tax-notes' },
           h('li', null, 'Medical expenses for a parent go on line 33199. Only the part above a minimum, based on your parent’s income, counts.'),
           h('li', null, 'If a sibling paid you back for part of a bill, check with a tax professional about who should claim it.'),

@@ -1,7 +1,7 @@
 // Lets SiblingTab open quickly and be installed to the home screen.
 // Family data is never cached here: it always comes fresh from the database.
-var CACHE = 'siblingtab-v21';
-var SHELL = ['./', 'index.html', 'styles.css?v=18', 'config.js?v=18', 'logic.js?v=18', 'app.js?v=18',
+var CACHE = 'siblingtab-v22';
+var SHELL = ['./', 'index.html', 'styles.css?v=19', 'config.js?v=19', 'logic.js?v=19', 'app.js?v=19',
   'vendor/supabase-2.118.0.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png'];
 
 self.addEventListener('install', function (e) {
