@@ -175,13 +175,13 @@ const SHOTS = process.argv[2];
   // Marc paid 30 (only his share), Julie paid 90.01 split → Marc owes Julie 45.00
   await page.locator('li.owe').waitFor(); await shot('balances');
   const owe = await page.locator('li.owe').innerText();
-  if (!/Marc owes Julie \(you\)\s*\$45\.01/.test(owe.replace(/\n/g, ' '))) throw new Error('owe wrong: ' + owe);
+  if (!/Marc pays Julie \(you\)\s*\$45\.01/.test(owe.replace(/\n/g, ' '))) throw new Error('owe wrong: ' + owe);
   step('who owes whom: ' + owe.replace(/\s+/g, ' '));
   await page.getByRole('button', { name: 'Mark paid' }).click();
   await page.getByLabel('Amount (CAD)').fill('20');
   await page.getByLabel('Note (optional)').fill('e-Transfer');
   await page.getByRole('button', { name: 'Record payment' }).click();
-  await page.getByText('Payments between siblings').waitFor(); await shot('after-payment');
+  await page.getByText('Payments already made').waitFor(); await shot('after-payment');
   const owe2 = await page.locator('li.owe').innerText();
   if (!owe2.includes("$25.01")) throw new Error('after payment wrong: ' + owe2);
   step('partial payment recorded, now owes $25.01');
@@ -290,7 +290,7 @@ const SHOTS = process.argv[2];
   await page.getByRole('link', { name: 'Balances' }).click();
   await page.locator('li.owe').waitFor();
   const owe3 = (await page.locator('li.owe').innerText()).replace(/\s+/g, ' ');
-  if (!owe3.includes('Marc S (you) owes Julie')) throw new Error('renamed owe wrong: ' + owe3);
+  if (!owe3.includes('Marc S (you) pays Julie')) throw new Error('renamed owe wrong: ' + owe3);
   if (await page.locator('li.owe img.avatar').count() < 1) throw new Error('no avatar on balances');
   step('new name and photo show on Balances');
 

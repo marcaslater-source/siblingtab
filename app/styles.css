@@ -218,3 +218,7 @@ form.inline .field { flex: 1; }
 @media print { .pack-page { break-before: page; } .pack-page:first-of-type { break-before: auto; } }
 
 .plan-focus{border:2px solid var(--teal, #1f5c57);box-shadow:0 0 0 4px rgba(31,92,87,.12)}
+.settings-card summary { cursor: pointer; font-size: 1.1rem; padding: 4px 0; }
+.settings-card[open] summary { margin-bottom: 14px; }
+.help-row { text-align: center; margin: 18px 0; }
+.help-row a { font-size: 1.05rem; padding: 6px 4px; }
