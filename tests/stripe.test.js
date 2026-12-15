@@ -33,6 +33,16 @@ const crypto = require('crypto');
   const sess = t.calls.find((c) => c.url.endsWith('/checkout/sessions')).init.body;
   assert.ok(sess.includes('trial_period_days%5D=14') && sess.includes('unit_amount%5D=800') && sess.includes('cad'), 'trial, $8, CAD');
   assert.ok(!sess.includes('sk_test'), 'no secrets in body');
+  assert.ok(!sess.includes('automatic_tax'), 'no tax unless switched on');
+
+  t = fake(); res = await co.handle(req({ family_id: FID, action: 'checkout' }), { ...env, STRIPE_AUTOMATIC_TAX: 'on' }, t.f);
+  assert.strictEqual(res.status, 200);
+  const taxed = new URLSearchParams(t.calls.find((c) => c.url.endsWith('/checkout/sessions')).init.body);
+  assert.strictEqual(taxed.get('automatic_tax[enabled]'), 'true');
+  assert.strictEqual(taxed.get('billing_address_collection'), 'required');
+  assert.strictEqual(taxed.get('customer_update[address]'), 'auto');
+  assert.strictEqual(taxed.get('line_items[0][price_data][tax_behavior]'), 'exclusive', '$8 plus tax');
+  assert.strictEqual(taxed.get('line_items[0][price_data][unit_amount]'), '800');
 
   t = fake({ role: 'member' }); res = await co.handle(req({ family_id: FID, action: 'checkout' }), env, t.f);
   assert.strictEqual(res.status, 403);

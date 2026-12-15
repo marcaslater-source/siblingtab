@@ -5,5 +5,7 @@ window.SIBLINGTAB_CONFIG = {
   supabaseUrl: 'https://oeoztluulroglfbvwyon.supabase.co',
   supabaseAnonKey: 'sb_publishable_4aPpt4-26ewsdMeoTjguCA_qJdI-Tqv',
   // Plan card + Start free trial button on the Family tab. On since Dec 2026 (live Stripe keys set).
-  billingEnabled: true
+  billingEnabled: true,
+  // Says "plus tax" after the price on the Plan card. Turn on together with STRIPE_AUTOMATIC_TAX (see STRIPE.md).
+  pricePlusTax: false
 };

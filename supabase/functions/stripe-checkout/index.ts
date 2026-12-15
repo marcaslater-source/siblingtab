@@ -7,6 +7,8 @@
 //   STRIPE_SECRET_KEY   sk_test_... while testing (sk_live_... only at launch)
 // Optional: STRIPE_PRICE_ID (use a price made in the Stripe Dashboard; otherwise $8 CAD/month is built in),
 //           TRIAL_DAYS (default 14), APP_URL (default https://app.siblingtab.com/)
+//           STRIPE_AUTOMATIC_TAX=on adds GST/HST on top of the price, worked out by Stripe Tax from the
+//           family's billing address. Leave it unset until SiblingTab has a GST/HST number (see STRIPE.md).
 // Supabase fills in SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY by itself.
 
 const CORS = {
@@ -84,12 +86,23 @@ export async function handle(req: Request, env: Record<string, string | undefine
     'subscription_data[trial_period_days]': trial, 'subscription_data[metadata][family_id]': fid,
     'line_items[0][quantity]': '1', billing_address_collection: 'auto'
   };
+  const tax = env.STRIPE_AUTOMATIC_TAX === 'on';
   if (env.STRIPE_PRICE_ID) params['line_items[0][price]'] = env.STRIPE_PRICE_ID;
   else {
     params['line_items[0][price_data][currency]'] = 'cad';
     params['line_items[0][price_data][unit_amount]'] = '800';
     params['line_items[0][price_data][recurring][interval]'] = 'month';
     params['line_items[0][price_data][product_data][name]'] = 'SiblingTab family plan';
+    if (tax) {
+      // $8 plus tax (Marc's choice, Dec 14 2026). Tax code: SaaS, personal use.
+      params['line_items[0][price_data][tax_behavior]'] = 'exclusive';
+      params['line_items[0][price_data][product_data][tax_code]'] = 'txcd_10103000';
+    }
+  }
+  if (tax) {
+    params['automatic_tax[enabled]'] = 'true';
+    params.billing_address_collection = 'required'; // Stripe needs the province to pick the rate
+    params['customer_update[address]'] = 'auto';
   }
   const s = await stripe('checkout/sessions', params);
   if (!s.ok) return json({ error: 'unavailable' }, 502);
