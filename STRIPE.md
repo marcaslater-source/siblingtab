@@ -28,3 +28,18 @@ The Plan card and "Start free trial" button are hidden unless `billingEnabled: t
 5. Test: Family tab -> Start free trial -> card `4242 4242 4242 4242`, any future date and CVC. The Plan card should show the trial.
    Then "Manage billing" to cancel. Failure card: `4000 0000 0000 0341`.
 6. Going live later: new `sk_live_` key and webhook secret, and Stripe business details (registered name, bank). Taxes (GST/HST) to be decided with the accountant.
+
+## GST/HST: switching on "$8 plus tax" (prepared Dec 14 2026, OFF)
+Marc chose **$8 plus HST** (tax added on top, not included). SiblingTab has no GST/HST number yet, so this stays off.
+You can't charge GST/HST without a number. When the number arrives (ask the accountant for its start date):
+1. Stripe Dashboard (live) -> Tax: turn on Stripe Tax, set the head office address, and add a Canada registration
+   with the GST/HST number. Turn on "include tax ID on invoices" if offered.
+2. Supabase -> Edge Functions -> Secrets: add `STRIPE_AUTOMATIC_TAX` = `on`, then redeploy `stripe-checkout`
+   (merging does not deploy the functions). New checkouts then ask for a billing address and add 5% to 15%
+   by province (13% in Ontario, so $9.04 a month).
+3. `app/config.js`: set `pricePlusTax: true`, bump the `?v=` numbers and the `sw.js` cache name, and merge.
+4. Website: change "$8 CAD a month" to "$8 CAD a month plus tax" in `landing-page/index.html`
+   (hero box, FAQ, and the `offers` description in the JSON-LD), and merge.
+5. Families who started before the switch are not taxed automatically. In Stripe, turn on automatic tax for
+   each existing subscription (it needs the customer's address), or ask the accountant how to handle them.
+6. If you use `STRIPE_PRICE_ID` instead of the built-in price, set that price's tax behaviour to "Exclusive".

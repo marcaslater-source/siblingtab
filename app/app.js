@@ -992,9 +992,10 @@
       var st = row ? row.status : 'none';
       var isOwner = f.members.some(function (m) { return m.user_id === me().id && m.role === 'owner'; });
       var active = ['trialing', 'active', 'past_due'].indexOf(st) !== -1;
+      var price = '$8 CAD a month' + (window.SIBLINGTAB_CONFIG.pricePlusTax ? ' plus tax' : '');
       var text = {
-        none: 'Try SiblingTab free for 14 days. Then it is $8 CAD a month for your whole family. You add a card when you start, and you can cancel any time.',
-        trialing: 'Free trial until ' + (row && row.trial_end ? niceDate(row.trial_end.slice(0, 10)) : 'soon') + '. Then it is $8 CAD a month for your whole family, charged to your card. Cancel any time before then and you won’t be charged.',
+        none: 'Try SiblingTab free for 14 days. Then it is ' + price + ' for your whole family. You add a card when you start, and you can cancel any time.',
+        trialing: 'Free trial until ' + (row && row.trial_end ? niceDate(row.trial_end.slice(0, 10)) : 'soon') + '. Then it is ' + price + ' for your whole family, charged to your card. Cancel any time before then and you won’t be charged.',
         active: 'Your family plan is active.' + (row && row.cancel_at_period_end ? ' It ends ' + niceDate(row.current_period_end.slice(0, 10)) + '.' : ''),
         past_due: 'The last payment didn’t go through. Please update the card.',
         canceled: 'Your family plan has ended.'
