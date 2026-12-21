@@ -1169,6 +1169,9 @@
     // Receipt counts are a separate call so the page still loads if that SQL has not been run yet.
     var rr = await sb.rpc('owner_receipt_stats');
     var R = rr.error ? null : (rr.data || {});
+    // Partner codes too (separate call, so the page still loads before 011_partner_codes.sql is run).
+    var pr = await sb.rpc('owner_promo_stats');
+    var PC = pr.error ? null : (pr.data || []);
     var A = d.accounts || {}, F = d.families || {}, M = d.members || {}, E = d.expenses || {}, P = d.paybacks || {};
     var pct = function (a, b) { return b ? Math.round(100 * a / b) + '%' : '–'; };
     function tile(label, value, sub) {
@@ -1202,7 +1205,8 @@
           tile('With a receipt photo', E.with_receipt, pct(E.with_receipt, E.total) + ' of expenses'),
           tile('Total tracked', L.formatCents(E.total_cents || 0), 'across all families'),
           tile('Paybacks recorded', P.total, P.new_30d + ' in 30 days')),
-        R ? receiptStatsBlock(R, tile, pct) : null),
+        R ? receiptStatsBlock(R, tile, pct) : null,
+        PC ? promoStatsBlock(PC) : null),
       h('section', { class: 'card' },
         h('h2', null, 'Last 8 weeks'),
         h('table', { class: 'stats-table' },
@@ -1216,6 +1220,20 @@
                 h('span', { class: 'bar', style: 'width:' + Math.round(100 * w.expenses / maxExp) + '%' }),
                 h('span', null, String(w.expenses)))));
           })))));
+  }
+
+  // Plan signups per partner code (counts only). "Paid" means real money, not the free trial or free month.
+  function promoStatsBlock(rows) {
+    return h('div', null,
+      h('h2', null, 'Partner codes'),
+      rows.length ? h('table', { class: 'stats-table' },
+        h('thead', null, h('tr', null, h('th', null, 'Code'), h('th', null, 'Signed up'), h('th', null, 'On trial'),
+          h('th', null, 'Paid'), h('th', null, 'Cancelled'))),
+        h('tbody', null, rows.map(function (r) {
+          return h('tr', null, h('td', null, r.code), h('td', null, String(r.signed_up)), h('td', null, String(r.on_trial)),
+            h('td', null, String(r.paid) + (r.paid_30d ? ' (' + r.paid_30d + ' in 30 days)' : '')), h('td', null, String(r.cancelled)));
+        }))) : h('p', { class: 'muted small' }, 'No families have started a plan yet.'),
+      h('p', { class: 'muted small' }, 'Paid counts a family once it has paid real money, so the free trial and any free month don’t count.'));
   }
 
   // Receipt counts for the owner stats page. Aggregate numbers only, computed in the database.

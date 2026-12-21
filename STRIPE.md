@@ -43,3 +43,26 @@ You can't charge GST/HST without a number. When the number arrives (ask the acco
 5. Families who started before the switch are not taxed automatically. In Stripe, turn on automatic tax for
    each existing subscription (it needs the customer's address), or ask the accountant how to handle them.
 6. If you use `STRIPE_PRICE_ID` instead of the built-in price, set that price's tax behaviour to "Exclusive".
+
+## Partner codes (prepared Dec 21 2026)
+Partners who send families to SiblingTab (first one: Amica Newmarket) each get their own Stripe promotion code,
+for example `AMICANEWMARKET`. A family types it on the Stripe checkout page ("Add promotion code") and gets the
+coupon's discount. Nothing is paid to a partner by Stripe: Marc pays partners himself, based on the App stats page.
+No paid affiliate software.
+
+What this change does:
+- `stripe-checkout` shows the "Add promotion code" box (`allow_promotion_codes`). Only codes switched on in Stripe work.
+- `stripe-webhook` saves the code a family used (`family_billing.promo_code`) and the date it first paid real
+  money (`first_paid_at`, from `invoice.paid` with an amount over $0, so the trial and a free month don't count).
+- `011_partner_codes.sql` adds those two columns and `owner_promo_stats()`.
+- App stats page (owner only): a "Partner codes" table with Signed up, On trial, Paid and Cancelled per code.
+
+Turning it on (in this order):
+1. Supabase SQL Editor: run `011_partner_codes.sql`.
+2. Redeploy `stripe-checkout` and `stripe-webhook` (merging does not deploy the functions; keep "Verify JWT" OFF on the webhook).
+3. Stripe Dashboard (live) -> Developers -> Webhooks -> the SiblingTab endpoint: add the event `invoice.paid`.
+4. Stripe Dashboard -> Product catalog -> Coupons: switch the partner's promotion code to Active.
+
+Adding another partner later: Coupons -> the partner coupon -> Promotion codes -> New, with a code like
+`PARTNERNAME`, "Eligible for first-time order only" ticked, and metadata `partner` = the partner's name.
+Stripe's own coupon page also shows how many times each code was used.
