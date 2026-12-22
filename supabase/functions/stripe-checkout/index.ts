@@ -84,7 +84,10 @@ export async function handle(req: Request, env: Record<string, string | undefine
     mode: 'subscription', customer: customer!, client_reference_id: fid,
     success_url: app + '#/f/' + fid + '/family', cancel_url: app + '#/f/' + fid + '/family',
     'subscription_data[trial_period_days]': trial, 'subscription_data[metadata][family_id]': fid,
-    'line_items[0][quantity]': '1', billing_address_collection: 'auto'
+    'line_items[0][quantity]': '1', billing_address_collection: 'auto',
+    // Shows an "Add promotion code" box, for partner codes like AMICANEWMARKET (see STRIPE.md).
+    // Only codes that are switched on in Stripe work; with none switched on, nothing changes for families.
+    allow_promotion_codes: 'true'
   };
   const tax = env.STRIPE_AUTOMATIC_TAX === 'on';
   if (env.STRIPE_PRICE_ID) params['line_items[0][price]'] = env.STRIPE_PRICE_ID;

@@ -5,7 +5,8 @@
 //
 // Secrets: STRIPE_WEBHOOK_SECRET (whsec_..., from the Stripe webhook endpoint). Supabase fills in the rest.
 // Stripe events to send: checkout.session.completed, customer.subscription.created,
-// customer.subscription.updated, customer.subscription.deleted
+// customer.subscription.updated, customer.subscription.deleted, invoice.paid
+// (invoice.paid only records the first time a family actually paid money, for partner codes).
 
 const enc = new TextEncoder();
 const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -22,6 +23,17 @@ export async function verifySignature(payload: string, header: string, secret: s
 }
 
 const iso = (s: any) => (typeof s === 'number' ? new Date(s * 1000).toISOString() : null);
+
+// The partner promotion code a family used at checkout (e.g. "AMICANEWMARKET"), or null.
+// Needs the subscription fetched with expand[]=discounts.promotion_code; otherwise only IDs are there.
+export function promoCode(sub: any): string | null {
+  const list = [...((sub && Array.isArray(sub.discounts)) ? sub.discounts : []), sub && sub.discount];
+  for (const d of list) {
+    const pc = d && typeof d === 'object' ? d.promotion_code : null;
+    if (pc && typeof pc === 'object' && typeof pc.code === 'string' && pc.code) return pc.code.toUpperCase();
+  }
+  return null;
+}
 
 // Turns a Stripe subscription into the row we store.
 export function subscriptionRow(sub: any, familyId: string) {
@@ -54,22 +66,36 @@ export async function handle(req: Request, env: Record<string, string | undefine
     // The session only names the subscription; ask Stripe for the full details.
     const sk = env.STRIPE_SECRET_KEY;
     if (!sk) return new Response('not set up', { status: 503 });
-    const r = await fetchFn('https://api.stripe.com/v1/subscriptions/' + encodeURIComponent(obj.subscription), { headers: { Authorization: 'Bearer ' + sk } });
+    const r = await fetchFn('https://api.stripe.com/v1/subscriptions/' + encodeURIComponent(obj.subscription) +
+      '?expand[]=discounts.promotion_code', { headers: { Authorization: 'Bearer ' + sk } });
     if (!r.ok) return new Response('retry', { status: 502 });
     sub = await r.json();
     familyId = obj.client_reference_id || (sub.metadata && sub.metadata.family_id) || null;
   } else if (/^customer\.subscription\.(created|updated|deleted)$/.test(event.type) && obj) {
     sub = obj;
     familyId = (sub.metadata && sub.metadata.family_id) || null;
+  } else if (event.type === 'invoice.paid' && obj && obj.amount_paid > 0 && typeof obj.customer === 'string') {
+    // First real payment (not the $0 trial or free-month invoices). Only fills an empty first_paid_at.
+    const paidAt = iso(obj.status_transitions && obj.status_transitions.paid_at) || new Date().toISOString();
+    const r = await fetchFn(url + '/rest/v1/family_billing?stripe_customer_id=eq.' + encodeURIComponent(obj.customer) + '&first_paid_at=is.null', {
+      method: 'PATCH',
+      headers: { Authorization: 'Bearer ' + svc, apikey: svc, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ first_paid_at: paidAt })
+    });
+    return r.ok ? new Response('ok', { status: 200 }) : new Response('retry', { status: 502 });
   } else {
     return new Response('ignored', { status: 200 });
   }
   if (!familyId || !/^[0-9a-f-]{36}$/i.test(familyId)) return new Response('no family', { status: 200 });
 
+  const row: Record<string, unknown> = subscriptionRow(sub, familyId);
+  // Only set the code when we can see it, so later updates never wipe it.
+  const code = promoCode(sub);
+  if (code) row.promo_code = code;
   const save = await fetchFn(url + '/rest/v1/family_billing?on_conflict=family_id', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + svc, apikey: svc, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify(subscriptionRow(sub, familyId))
+    body: JSON.stringify(row)
   });
   // A non-2xx makes Stripe retry later, which is what we want if the database hiccups.
   return save.ok ? new Response('ok', { status: 200 }) : new Response('retry', { status: 502 });

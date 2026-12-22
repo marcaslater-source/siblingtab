@@ -34,6 +34,7 @@ const crypto = require('crypto');
   assert.ok(sess.includes('trial_period_days%5D=14') && sess.includes('unit_amount%5D=800') && sess.includes('cad'), 'trial, $8, CAD');
   assert.ok(!sess.includes('sk_test'), 'no secrets in body');
   assert.ok(!sess.includes('automatic_tax'), 'no tax unless switched on');
+  assert.strictEqual(new URLSearchParams(sess).get('allow_promotion_codes'), 'true', 'promo code box shown');
 
   t = fake(); res = await co.handle(req({ family_id: FID, action: 'checkout' }), { ...env, STRIPE_AUTOMATIC_TAX: 'on' }, t.f);
   assert.strictEqual(res.status, 200);
@@ -83,7 +84,34 @@ const crypto = require('crypto');
   w = wfake(); res = await wh.handle(post(p, sign(p)), env, w.f);
   assert.strictEqual(res.status, 200); assert.ok(w.calls[0].url.includes('/subscriptions/sub_1'));
 
+  assert.ok(w.calls[0].url.includes('expand[]=discounts.promotion_code'), 'asks Stripe for the promo code');
+  assert.ok(!('promo_code' in JSON.parse(w.calls[1].init.body)), 'no code used -> promo_code left alone');
+
+  // Partner code used at checkout -> saved with the family's plan.
+  const subCode = { ...sub, discounts: [{ id: 'di_1', promotion_code: { id: 'promo_1', code: 'AmicaNewmarket' } }] };
+  const wc = []; res = await wh.handle(post(p, sign(p)), env, async (url, init) => { wc.push({ url: String(url), init });
+    return String(url).includes('api.stripe.com') ? reply(subCode) : new Response('', { status: 201 }); });
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual(JSON.parse(wc[1].init.body).promo_code, 'AMICANEWMARKET');
+  assert.strictEqual(wh.promoCode({ discounts: ['di_1'] }), null, 'unexpanded IDs give no code');
+  assert.strictEqual(wh.promoCode({}), null);
+
+  // Later subscription updates never wipe the code.
+  p = JSON.stringify({ type: 'customer.subscription.updated', data: { object: { ...sub, discounts: ['di_1'] } } });
+  w = wfake(); res = await wh.handle(post(p, sign(p)), env, w.f);
+  assert.ok(!('promo_code' in JSON.parse(w.calls[0].init.body)));
+
+  // invoice.paid: $0 invoices (trial, free month) are ignored; the first real payment is recorded once.
   p = JSON.stringify({ type: 'invoice.paid', data: { object: {} } });
-  res = await wh.handle(post(p, sign(p)), env, wfake().f); assert.strictEqual(res.status, 200);
+  w = wfake(); res = await wh.handle(post(p, sign(p)), env, w.f); assert.strictEqual(res.status, 200); assert.strictEqual(w.calls.length, 0);
+  p = JSON.stringify({ type: 'invoice.paid', data: { object: { customer: 'cus_1', amount_paid: 0 } } });
+  w = wfake(); res = await wh.handle(post(p, sign(p)), env, w.f); assert.strictEqual(w.calls.length, 0, 'free invoice ignored');
+  p = JSON.stringify({ type: 'invoice.paid', data: { object: { customer: 'cus_1', amount_paid: 800, status_transitions: { paid_at: 1800000000 } } } });
+  w = wfake(); res = await wh.handle(post(p, sign(p)), env, w.f);
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual(w.calls[0].init.method, 'PATCH');
+  assert.ok(w.calls[0].url.includes('stripe_customer_id=eq.cus_1') && w.calls[0].url.includes('first_paid_at=is.null'), 'only fills an empty date');
+  assert.strictEqual(JSON.parse(w.calls[0].init.body).first_paid_at, new Date(1800000000 * 1000).toISOString());
+  w = wfake(false); res = await wh.handle(post(p, sign(p)), env, w.f); assert.strictEqual(res.status, 502, 'db failure -> retry');
   console.log('stripe tests passed');
 })().catch((e) => { console.error(e); process.exit(1); });
