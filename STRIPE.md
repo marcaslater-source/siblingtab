@@ -61,7 +61,10 @@ Turning it on (in this order):
 1. Supabase SQL Editor: run `011_partner_codes.sql`.
 2. Redeploy `stripe-checkout` and `stripe-webhook` (merging does not deploy the functions; keep "Verify JWT" OFF on the webhook).
 3. Stripe Dashboard (live) -> Developers -> Webhooks -> the SiblingTab endpoint: add the event `invoice.paid`.
-4. Stripe Dashboard -> Product catalog -> Coupons: switch the partner's promotion code to Active.
+Already in Stripe (made Dec 22 2026): coupon "First month free" (100% off for 1 month, so the first paid month
+after the 14-day trial is free) with promotion code `AMICANEWMARKET` (first-time customers only). The code shows
+as Active in Stripe, but families can't use it until steps 1-3 are done, because checkout has no code box before that.
+To pause a code later: Coupons -> First month free -> the code's ... menu -> Archive.
 
 Adding another partner later: Coupons -> the partner coupon -> Promotion codes -> New, with a code like
 `PARTNERNAME`, "Eligible for first-time order only" ticked, and metadata `partner` = the partner's name.
