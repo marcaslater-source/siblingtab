@@ -113,5 +113,104 @@ const crypto = require('crypto');
   assert.ok(w.calls[0].url.includes('stripe_customer_id=eq.cus_1') && w.calls[0].url.includes('first_paid_at=is.null'), 'only fills an empty date');
   assert.strictEqual(JSON.parse(w.calls[0].init.body).first_paid_at, new Date(1800000000 * 1000).toISOString());
   w = wfake(false); res = await wh.handle(post(p, sign(p)), env, w.f); assert.strictEqual(res.status, 502, 'db failure -> retry');
+
+  // ---- family referral codes (give a month, get a month)
+  {
+    const code1 = await co.referralCode(FID);
+    assert.match(code1, /^SIB[A-HJ-NP-Z2-9]{6}$/, 'readable code');
+    assert.strictEqual(code1, await co.referralCode(FID), 'same family, same code');
+    const renv = { ...env, REFERRAL_COUPON_ID: 'ugPDIOZH' };
+    function rfake({ billing = [{ stripe_customer_id: 'cus_1', status: 'active', referral_code: null }], role = 'owner', taken = 0 } = {}) {
+      const calls = []; let n = 0;
+      const f = async (url, init) => {
+        url = String(url); calls.push({ url, init });
+        if (url.endsWith('/auth/v1/user')) return reply({ id: 'u1', email: 'a@b.c' });
+        if (url.includes('/rest/v1/family_members')) return reply([{ role }]);
+        if (url.includes('/rest/v1/family_billing?select')) return reply(billing);
+        if (url.includes('/rest/v1/family_billing')) return new Response(null, { status: 204 });
+        if (url.endsWith('/promotion_codes')) {
+          if (n++ < taken) return reply({ error: { code: 'resource_already_exists' } }, 400);
+          const b = new URLSearchParams(init.body); return reply({ id: 'promo_9', code: b.get('code') });
+        }
+        throw new Error('unexpected ' + url);
+      };
+      return { f, calls };
+    }
+    let r = rfake(); res = await co.handle(req({ family_id: FID, action: 'referral' }), env, r.f);
+    assert.strictEqual(res.status, 503, 'off until REFERRAL_COUPON_ID is set');
+    assert.ok(!r.calls.some((c) => c.url.includes('stripe.com')), 'nothing made in Stripe while off');
+
+    r = rfake(); res = await co.handle(req({ family_id: FID, action: 'referral' }), renv, r.f);
+    assert.strictEqual(res.status, 200); assert.strictEqual((await res.json()).code, code1);
+    const pc = r.calls.find((c) => c.url.endsWith('/promotion_codes'));
+    const pb = new URLSearchParams(pc.init.body);
+    assert.strictEqual(pb.get('promotion[coupon]'), 'ugPDIOZH');
+    assert.strictEqual(pb.get('restrictions[first_time_transaction]'), 'true', 'new families only');
+    assert.strictEqual(pb.get('metadata[referrer_family_id]'), FID);
+    assert.ok(pc.init.headers['Idempotency-Key'].includes(FID), 'no duplicate codes on a double tap');
+    assert.ok(!r.calls.some((c) => c.url.endsWith('/v1/customers')), 'no new Stripe customer');
+    const saved = r.calls.find((c) => c.init && c.init.method === 'PATCH');
+    assert.deepStrictEqual(JSON.parse(saved.init.body), { referral_code: code1, referral_promo_id: 'promo_9' });
+
+    r = rfake({ taken: 1 }); res = await co.handle(req({ family_id: FID, action: 'referral' }), renv, r.f);
+    assert.strictEqual((await res.json()).code, await co.referralCode(FID, 1), 'code taken -> next one');
+
+    r = rfake({ billing: [{ stripe_customer_id: 'cus_1', status: 'active', referral_code: 'SIBAAAAAA' }] });
+    res = await co.handle(req({ family_id: FID, action: 'referral' }), renv, r.f);
+    assert.strictEqual((await res.json()).code, 'SIBAAAAAA', 'existing code returned');
+    assert.ok(!r.calls.some((c) => c.url.includes('stripe.com')));
+
+    for (const billing of [[], [{ stripe_customer_id: 'cus_1', status: 'canceled' }]]) {
+      r = rfake({ billing }); res = await co.handle(req({ family_id: FID, action: 'referral' }), renv, r.f);
+      assert.strictEqual(res.status, 409, 'only families with a plan get a code');
+    }
+    r = rfake({ role: 'member' }); res = await co.handle(req({ family_id: FID, action: 'referral' }), renv, r.f);
+    assert.strictEqual(res.status, 403);
+  }
+
+  // Referrer gets a free month when the referred family first pays real money.
+  {
+    const FID2 = '22222222-2222-2222-2222-222222222222';
+    const renv = { ...env, REFERRAL_COUPON_ID: 'ugPDIOZH' };
+    function cfake({ me = [{ family_id: FID2, promo_code: 'SIBK7M2QX', referral_credited_at: null }], giver = [{ family_id: FID, stripe_customer_id: 'cus_1' }], creditOk = true } = {}) {
+      const calls = [];
+      const f = async (url, init) => {
+        url = String(url); calls.push({ url, init });
+        if (url.includes('select=family_id,promo_code')) return reply(me);
+        if (url.includes('referral_code=eq.')) return reply(giver);
+        if (url.includes('/balance_transactions')) return creditOk ? reply({ id: 'cbtxn_1' }) : reply({}, 500);
+        return new Response(null, { status: 204 });
+      };
+      return { f, calls };
+    }
+    const pp = JSON.stringify({ type: 'invoice.paid', data: { object: { customer: 'cus_2', amount_paid: 800 } } });
+    let c = cfake(); res = await wh.handle(post(pp, sign(pp)), env, c.f);
+    assert.strictEqual(res.status, 200); assert.strictEqual(c.calls.length, 1, 'off: only first_paid_at');
+
+    c = cfake(); res = await wh.handle(post(pp, sign(pp)), renv, c.f);
+    assert.strictEqual(res.status, 200);
+    const cr = c.calls.find((x) => x.url.includes('/balance_transactions'));
+    assert.ok(cr.url.includes('/customers/cus_1/'), 'credit goes to the family that shared the code');
+    const cb = new URLSearchParams(cr.init.body);
+    assert.strictEqual(cb.get('amount'), '-800'); assert.strictEqual(cb.get('currency'), 'cad');
+    assert.strictEqual(cr.init.headers['Idempotency-Key'], 'referral-credit-' + FID2, 'never twice for the same family');
+    const mark = c.calls[c.calls.length - 1];
+    assert.ok(mark.url.includes('family_id=eq.' + FID2) && 'referral_credited_at' in JSON.parse(mark.init.body));
+
+    c = cfake({ me: [{ family_id: FID2, promo_code: 'SIBK7M2QX', referral_credited_at: '2027-01-01T00:00:00Z' }] });
+    res = await wh.handle(post(pp, sign(pp)), renv, c.f);
+    assert.ok(!c.calls.some((x) => x.url.includes('/balance_transactions')), 'already given');
+    c = cfake({ me: [{ family_id: FID2, promo_code: 'AMICANEWMARKET', referral_credited_at: null }], giver: [] });
+    res = await wh.handle(post(pp, sign(pp)), renv, c.f);
+    assert.strictEqual(res.status, 200); assert.ok(!c.calls.some((x) => x.url.includes('/balance_transactions')), 'partner code: no credit');
+    c = cfake({ me: [{ family_id: FID2, promo_code: null, referral_credited_at: null }] });
+    res = await wh.handle(post(pp, sign(pp)), renv, c.f);
+    assert.ok(!c.calls.some((x) => x.url.includes('/balance_transactions')), 'no code: no credit');
+    c = cfake({ giver: [{ family_id: FID2, stripe_customer_id: 'cus_2' }] });
+    res = await wh.handle(post(pp, sign(pp)), renv, c.f);
+    assert.ok(!c.calls.some((x) => x.url.includes('/balance_transactions')), 'own code: no credit');
+    c = cfake({ creditOk: false }); res = await wh.handle(post(pp, sign(pp)), renv, c.f);
+    assert.strictEqual(res.status, 502, 'Stripe failure -> retry');
+  }
   console.log('stripe tests passed');
 })().catch((e) => { console.error(e); process.exit(1); });

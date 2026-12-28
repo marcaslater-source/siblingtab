@@ -6,7 +6,9 @@
 // Secrets: STRIPE_WEBHOOK_SECRET (whsec_..., from the Stripe webhook endpoint). Supabase fills in the rest.
 // Stripe events to send: checkout.session.completed, customer.subscription.created,
 // customer.subscription.updated, customer.subscription.deleted, invoice.paid
-// (invoice.paid only records the first time a family actually paid money, for partner codes).
+// (invoice.paid records the first time a family actually paid money, for partner codes, and gives the
+// family that referred it a free month: see "Family referral codes" in STRIPE.md).
+// Optional: REFERRAL_COUPON_ID (set = family referral codes on), REFERRAL_CREDIT_CENTS (default 800 = one month).
 
 const enc = new TextEncoder();
 const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -50,6 +52,39 @@ export function subscriptionRow(sub: any, familyId: string) {
   };
 }
 
+// Give a month, get a month. When a family that signed up with another family's referral code pays real money,
+// the referring family gets a credit of one month ($8) on its Stripe account, used on its next bill(s).
+// Happens once per referred family (referral_credited_at). Returns false if something failed, so Stripe retries.
+export async function creditReferrer(customer: string, url: string, svc: string, env: Record<string, string | undefined>, fetchFn: typeof fetch): Promise<boolean> {
+  const h = { Authorization: 'Bearer ' + svc, apikey: svc, 'Content-Type': 'application/json' };
+  const me = await fetchFn(url + '/rest/v1/family_billing?select=family_id,promo_code,referral_credited_at&stripe_customer_id=eq.' + encodeURIComponent(customer), { headers: h });
+  if (!me.ok) return false;
+  const row = (await me.json())[0];
+  if (!row || !row.promo_code || row.referral_credited_at) return true;
+  const ref = await fetchFn(url + '/rest/v1/family_billing?select=family_id,stripe_customer_id&referral_code=eq.' + encodeURIComponent(row.promo_code), { headers: h });
+  if (!ref.ok) return false;
+  const giver = (await ref.json())[0];
+  if (!giver || !giver.stripe_customer_id || giver.family_id === row.family_id) return true; // a partner code, or no one to credit
+  const sk = env.STRIPE_SECRET_KEY;
+  if (!sk) return false;
+  const cents = String(parseInt(env.REFERRAL_CREDIT_CENTS || '800', 10) || 800);
+  const c = await fetchFn('https://api.stripe.com/v1/customers/' + encodeURIComponent(giver.stripe_customer_id) + '/balance_transactions', {
+    method: 'POST',
+    // Same key on a retry, so Stripe never gives the same free month twice.
+    headers: { Authorization: 'Bearer ' + sk, 'Content-Type': 'application/x-www-form-urlencoded', 'Idempotency-Key': 'referral-credit-' + row.family_id },
+    body: new URLSearchParams({
+      amount: '-' + cents, currency: 'cad', description: 'Free month for referring a family to SiblingTab',
+      'metadata[kind]': 'family_referral', 'metadata[referred_family_id]': row.family_id
+    }).toString()
+  });
+  if (!c.ok) return false;
+  const done = await fetchFn(url + '/rest/v1/family_billing?family_id=eq.' + row.family_id, {
+    method: 'PATCH', headers: { ...h, Prefer: 'return=minimal' },
+    body: JSON.stringify({ referral_credited_at: new Date().toISOString() })
+  });
+  return done.ok;
+}
+
 export async function handle(req: Request, env: Record<string, string | undefined>, fetchFn: typeof fetch = fetch): Promise<Response> {
   if (req.method !== 'POST') return new Response('method not allowed', { status: 405 });
   const url = env.SUPABASE_URL, svc = env.SUPABASE_SERVICE_ROLE_KEY, secret = env.STRIPE_WEBHOOK_SECRET;
@@ -82,7 +117,9 @@ export async function handle(req: Request, env: Record<string, string | undefine
       headers: { Authorization: 'Bearer ' + svc, apikey: svc, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
       body: JSON.stringify({ first_paid_at: paidAt })
     });
-    return r.ok ? new Response('ok', { status: 200 }) : new Response('retry', { status: 502 });
+    if (!r.ok) return new Response('retry', { status: 502 });
+    if (!env.REFERRAL_COUPON_ID) return new Response('ok', { status: 200 });
+    return (await creditReferrer(obj.customer, url, svc, env, fetchFn)) ? new Response('ok', { status: 200 }) : new Response('retry', { status: 502 });
   } else {
     return new Response('ignored', { status: 200 });
   }

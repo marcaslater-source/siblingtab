@@ -69,3 +69,32 @@ To pause a code later: Coupons -> First month free -> the code's ... menu -> Arc
 Adding another partner later: Coupons -> the partner coupon -> Promotion codes -> New, with a code like
 `PARTNERNAME`, "Eligible for first-time order only" ticked, and metadata `partner` = the partner's name.
 Stripe's own coupon page also shows how many times each code was used.
+
+## Family referral codes: give a month, get a month (prepared Dec 28 2026, OFF)
+A family with a plan can get its own code on the Family tab (Plan card -> "Get our family code"), for example
+`SIBK7M2QX`, and send it to another family by text, email or copy. The new family types it on the Stripe checkout
+page ("Add promotion code") and gets its first paid month free (the same "First month free" coupon as
+`AMICANEWMARKET`, new families only). Once that family has paid real money for the first time, the family that
+shared the code gets a free month: a $8 credit on its Stripe account, used on its next bill. Only one free month
+per family referred, and only once that family has actually paid, so trials alone earn nothing.
+
+What this change does:
+- `stripe-checkout` action `referral` (owner only, family must have a plan): makes the family's Stripe promotion
+  code on the referral coupon and saves it. Asking again gives the same code.
+- `stripe-webhook`: on `invoice.paid` (real money), if the family used another family's code, adds the $8 credit
+  to that family's Stripe customer balance (once; Stripe idempotency key per referred family).
+- `012_family_referrals.sql`: `referral_code`, `referral_promo_id` and `referral_credited_at` on `family_billing`;
+  App stats shows all referral codes as one "Family referrals" row and counts free months given.
+- App: "Give a month, get a month" on the Plan card, hidden unless `referralsEnabled: true` in `app/config.js`.
+- Tests: `node --experimental-strip-types tests/stripe.test.js`
+
+Turning it on (in this order):
+1. Supabase SQL Editor: run `012_family_referrals.sql`.
+2. Supabase -> Edge Functions -> Secrets: add `REFERRAL_COUPON_ID` = `ugPDIOZH` (the "First month free" coupon).
+   This one secret switches both functions on. Optional: `REFERRAL_CREDIT_CENTS` (default 800 = one month).
+3. Redeploy `stripe-checkout` and `stripe-webhook` (keep "Verify JWT" OFF on the webhook).
+4. `app/config.js`: set `referralsEnabled: true`, bump the `?v=` numbers and the `sw.js` cache name, and merge.
+To turn it off again: set `referralsEnabled: false` (merge) and remove `REFERRAL_COUPON_ID`. Codes already made
+can be archived in Stripe under the coupon's promotion codes.
+If "$8 plus tax" is switched on later, the $8 credit covers most but not all of a taxed month ($9.04 in Ontario);
+set `REFERRAL_CREDIT_CENTS` to 904 then if a full month should be free.

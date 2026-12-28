@@ -222,3 +222,6 @@ form.inline .field { flex: 1; }
 .settings-card[open] summary { margin-bottom: 14px; }
 .help-row { text-align: center; margin: 18px 0; }
 .help-row a { font-size: 1.05rem; padding: 6px 4px; }
+.referral{border-top:1px solid #e3e8e7;margin-top:16px;padding-top:12px;display:grid;gap:8px}
+.referral h3{margin:0;font-size:1.05rem}
+.referral-code{font-size:1.4rem;letter-spacing:.08em;margin:0}

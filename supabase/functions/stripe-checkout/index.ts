@@ -1,6 +1,7 @@
 // SiblingTab billing, part 1: starts a Stripe Checkout page or the Stripe billing portal.
 // Edge Function "stripe-checkout". Leave "Verify JWT" ON (only signed-in people can call it).
 // Body: { family_id, action: 'checkout' | 'portal' }  -> returns { url } to send the browser to.
+//       { family_id, action: 'referral' } -> returns { code }: the family's "give a month, get a month" code.
 // Only the person who started the family space (its owner) can do this.
 //
 // Secrets (Edge Functions -> Secrets):
@@ -9,6 +10,8 @@
 //           TRIAL_DAYS (default 14), APP_URL (default https://app.siblingtab.com/)
 //           STRIPE_AUTOMATIC_TAX=on adds GST/HST on top of the price, worked out by Stripe Tax from the
 //           family's billing address. Leave it unset until SiblingTab has a GST/HST number (see STRIPE.md).
+//           REFERRAL_COUPON_ID turns family referral codes on (the Stripe coupon a referred family gets,
+//           e.g. "First month free"). Unset = referral codes off. See STRIPE.md.
 // Supabase fills in SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY by itself.
 
 const CORS = {
@@ -20,6 +23,16 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 }
 const form = (o: Record<string, string>) => new URLSearchParams(o).toString();
+
+// A family's referral code, e.g. "SIBK7M2QX". Worked out from the family ID, so asking twice gives the same code
+// (and Stripe's idempotency key can't make two). No 0/O/1/I/L, so it's easy to read out or type.
+const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export async function referralCode(familyId: string, attempt = 0): Promise<string> {
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('siblingtab-referral:' + familyId + ':' + attempt)));
+  let out = 'SIB';
+  for (let i = 0; i < 6; i++) out += ALPHA[d[i] % ALPHA.length];
+  return out;
+}
 
 export async function handle(req: Request, env: Record<string, string | undefined>, fetchFn: typeof fetch = fetch): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
@@ -36,7 +49,7 @@ export async function handle(req: Request, env: Record<string, string | undefine
   let body: any;
   try { body = await req.json(); } catch { return json({ error: 'bad_request' }, 400); }
   const fid = body && body.family_id, action = body && body.action;
-  if (typeof fid !== 'string' || !/^[0-9a-f-]{36}$/i.test(fid) || !['checkout', 'portal'].includes(action)) {
+  if (typeof fid !== 'string' || !/^[0-9a-f-]{36}$/i.test(fid) || !['checkout', 'portal', 'referral'].includes(action)) {
     return json({ error: 'bad_request' }, 400);
   }
 
@@ -55,10 +68,47 @@ export async function handle(req: Request, env: Record<string, string | undefine
   const app = env.APP_URL || 'https://app.siblingtab.com/';
 
   // Existing billing row?
-  const br = await fetchFn(`${url}/rest/v1/family_billing?select=stripe_customer_id,status&family_id=eq.${fid}`, { headers: svcHeaders });
+  const br = await fetchFn(`${url}/rest/v1/family_billing?select=${action === 'referral' ? 'stripe_customer_id,status,referral_code' : 'stripe_customer_id,status'}&family_id=eq.${fid}`, { headers: svcHeaders });
   if (!br.ok) return json({ error: 'unavailable' }, 502);
   const billing = (await br.json())[0] || null;
   let customer: string | null = billing && billing.stripe_customer_id;
+
+  if (action === 'referral') {
+    // Give a month, get a month: a Stripe promotion code that gives a new family the referral coupon
+    // (first paid month free). The family that shared it gets a free month once the new family has paid
+    // real money (stripe-webhook does that). Only families with a plan get a code.
+    const coupon = env.REFERRAL_COUPON_ID;
+    if (!coupon) return json({ error: 'not_set_up' }, 503);
+    if (billing && billing.referral_code) return json({ code: billing.referral_code });
+    if (!billing || !['trialing', 'active', 'past_due'].includes(billing.status)) return json({ error: 'no_plan' }, 409);
+    let made: any = null;
+    for (let attempt = 0; attempt < 3 && !made; attempt++) {
+      const code = await referralCode(fid, attempt);
+      const r = await fetchFn('https://api.stripe.com/v1/promotion_codes', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + sk, 'Content-Type': 'application/x-www-form-urlencoded',
+          'Idempotency-Key': 'referral-code-' + fid + '-' + attempt,
+          'Stripe-Version': '2025-09-30.clover' // the version that takes promotion[coupon]
+        },
+        body: form({
+          code, 'promotion[type]': 'coupon', 'promotion[coupon]': coupon,
+          'restrictions[first_time_transaction]': 'true', // new families only
+          'metadata[kind]': 'family_referral', 'metadata[referrer_family_id]': fid
+        })
+      });
+      if (r.ok) made = await r.json();
+      else if (r.status !== 400) return json({ error: 'unavailable' }, 502); // 400 = code taken: try the next one
+    }
+    if (!made || !made.code) return json({ error: 'unavailable' }, 502);
+    const keep = await fetchFn(`${url}/rest/v1/family_billing?family_id=eq.${fid}`, {
+      method: 'PATCH',
+      headers: { ...svcHeaders, Prefer: 'return=minimal' },
+      body: JSON.stringify({ referral_code: made.code.toUpperCase(), referral_promo_id: made.id })
+    });
+    if (!keep.ok) return json({ error: 'unavailable' }, 502);
+    return json({ code: made.code.toUpperCase() });
+  }
 
   if (!customer) {
     const c = await stripe('customers', { email: user.email || '', 'metadata[family_id]': fid });
