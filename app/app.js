@@ -1015,7 +1015,52 @@
       card.replaceChildren(h('h2', null, 'Plan'), h('p', null, text),
         btn || h('p', { class: 'muted small' }, 'The person who started this space manages the plan.'));
       card.hidden = false;
+      if (active && window.SIBLINGTAB_CONFIG.referralsEnabled) loadReferral(f, card, isOwner);
     } catch (e) { /* billing not set up yet: show nothing */ }
+  }
+
+  // "Give a month, get a month": the family's code to share with another family. Separate from the Plan card's
+  // own query, so the Plan card still shows if the referral columns aren't there yet.
+  async function loadReferral(f, card, isOwner) {
+    var box = h('div', { class: 'referral' });
+    var r = await sb.from('family_billing').select('referral_code').eq('family_id', f.id).maybeSingle();
+    if (r.error) return;
+    function showCode(code) {
+      var text = 'We use SiblingTab to keep one shared record of care costs and receipts with family. ' +
+        'If you start a plan with the code ' + code + ', your first paid month is free: https://siblingtab.com';
+      var actions = [
+        h('a', { class: 'btn', href: 'sms:?&body=' + encodeURIComponent(text) }, 'Text message'),
+        h('a', { class: 'btn', href: 'mailto:?subject=' + encodeURIComponent('A free month of SiblingTab') + '&body=' + encodeURIComponent(text) }, 'Email')
+      ];
+      if (navigator.share) {
+        actions.push(h('button', { class: 'btn', type: 'button', onclick: async function () {
+          try { await navigator.share({ title: 'SiblingTab', text: text }); } catch (e) { /* cancelled */ }
+        } }, 'More…'));
+      }
+      actions.push(h('button', { class: 'btn', type: 'button', onclick: async function () {
+        try { await navigator.clipboard.writeText(text); toast('Message copied'); } catch (e) { toast('Your code is ' + code); }
+      } }, 'Copy message'));
+      box.replaceChildren(intro, h('p', { class: 'referral-code' }, h('strong', null, code)), h('div', { class: 'actions' }, actions),
+        h('p', { class: 'muted small' }, 'They type the code on the payment page, under “Add promotion code”. It works for families who are new to SiblingTab.'));
+    }
+    var intro = h('div', null, h('h3', null, 'Give a month, get a month'),
+      h('p', null, 'Know another family caring for a loved one? Share your family’s code. They get their first paid month free, and once they’ve paid for a month, your family gets a month free too.'));
+    var code = r.data && r.data.referral_code;
+    if (code) showCode(code);
+    else if (isOwner) {
+      var getBtn = h('button', { class: 'btn', type: 'button', onclick: async function () {
+        busy(getBtn, true, 'One moment…');
+        try {
+          var res = await sb.functions.invoke('stripe-checkout', { body: { family_id: f.id, action: 'referral' } });
+          if (res.error || !res.data || !res.data.code) throw new Error('Your code isn’t available right now. Please try again later.');
+          showCode(res.data.code);
+        } catch (err) { toast(friendlyError(err), true); busy(getBtn, false); }
+      } }, 'Get our family code');
+      box.replaceChildren(intro, getBtn);
+    } else {
+      box.replaceChildren(intro, h('p', { class: 'muted small' }, 'The person who started this space can get your family’s code here.'));
+    }
+    card.appendChild(box);
   }
 
   // ---------------------------------------------------------------------------
@@ -1225,7 +1270,7 @@
   // Plan signups per partner code (counts only). "Paid" means real money, not the free trial or free month.
   function promoStatsBlock(rows) {
     return h('div', null,
-      h('h2', null, 'Partner codes'),
+      h('h2', null, 'Partner and referral codes'),
       rows.length ? h('table', { class: 'stats-table' },
         h('thead', null, h('tr', null, h('th', null, 'Code'), h('th', null, 'Signed up'), h('th', null, 'On trial'),
           h('th', null, 'Paid'), h('th', null, 'Cancelled'))),
@@ -1233,7 +1278,11 @@
           return h('tr', null, h('td', null, r.code), h('td', null, String(r.signed_up)), h('td', null, String(r.on_trial)),
             h('td', null, String(r.paid) + (r.paid_30d ? ' (' + r.paid_30d + ' in 30 days)' : '')), h('td', null, String(r.cancelled)));
         }))) : h('p', { class: 'muted small' }, 'No families have started a plan yet.'),
-      h('p', { class: 'muted small' }, 'Paid counts a family once it has paid real money, so the free trial and any free month don’t count.'));
+      h('p', { class: 'muted small' }, 'Paid counts a family once it has paid real money, so the free trial and any free month don’t count.'),
+      (function () {
+        var given = rows.reduce(function (n, r) { return n + (r.free_months || 0); }, 0);
+        return given ? h('p', { class: 'muted small' }, 'Free months given to families who referred someone: ' + given + '.') : null;
+      })());
   }
 
   // Receipt counts for the owner stats page. Aggregate numbers only, computed in the database.
